@@ -1,0 +1,14 @@
+{
+  "formula": "C57H32N4O10",
+  "smiles": "Cc1ccc(Oc2ccc(N3C(=O)c4ccc(-c5ccc6c(c5)C(=O)N(c5ccc(Oc7ccc(N8C(=O)c9ccc(-c%10ccc%11c(c%10)C(=O)NC%11=O)cc9C8=O)cc7)cc5)C6=O)cc4C3=O)cc2)cc1",
+  "atoms": 103,
+  "mass": 932.2118432240001,
+  "ch3": 1,
+  "nh": 69,
+  "ar_n": [
+    [
+      37,
+      34
+    ]
+  ]
+}

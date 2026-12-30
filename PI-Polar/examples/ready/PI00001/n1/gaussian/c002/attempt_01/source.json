@@ -1,0 +1,11 @@
+{
+  "source": "ff0041",
+  "ff": "MMFF94s",
+  "ff_kcal_mol": 54.078645754692964,
+  "ff_status": 0,
+  "issue": "",
+  "shortlisted": true,
+  "selected": "c002",
+  "conf": "c002",
+  "delta_kcal": 1.0703296027259057e-08
+}

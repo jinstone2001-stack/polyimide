@@ -1,0 +1,44 @@
+{
+  "requested": 500,
+  "embedded": 471,
+  "ff_valid": 471,
+  "shortlisted": 20,
+  "ranked": 20,
+  "mode": "fast",
+  "ff": "MMFF94s",
+  "selected": [
+    {
+      "source": "ff0026",
+      "ff": "MMFF94s",
+      "ff_kcal_mol": 143.15078127828835,
+      "ff_status": 0,
+      "issue": "",
+      "shortlisted": true,
+      "selected": "c001",
+      "conf": "c001",
+      "delta_kcal": 0.0
+    },
+    {
+      "source": "ff0119",
+      "ff": "MMFF94s",
+      "ff_kcal_mol": 143.15128966751794,
+      "ff_status": 0,
+      "issue": "",
+      "shortlisted": true,
+      "selected": "c002",
+      "conf": "c002",
+      "delta_kcal": 0.000508389229594286
+    },
+    {
+      "source": "ff0423",
+      "ff": "MMFF94s",
+      "ff_kcal_mol": 143.15140513127628,
+      "ff_status": 0,
+      "issue": "",
+      "shortlisted": true,
+      "selected": "c003",
+      "conf": "c003",
+      "delta_kcal": 0.0006238529879283305
+    }
+  ]
+}

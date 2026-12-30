@@ -1,0 +1,47 @@
+{
+  "config": {
+    "mode": "fast",
+    "threads": 24,
+    "seed": 42,
+    "n1": {
+      "samples": 200,
+      "max_iters": 2000,
+      "rmsd": 0.5,
+      "window": 10.0,
+      "shortlist": 10
+    },
+    "n2": {
+      "samples": 500,
+      "max_iters": 3000,
+      "rmsd": 0.75,
+      "window": 15.0,
+      "shortlist": 20
+    },
+    "keep": {
+      "fast": 3,
+      "standard": 3,
+      "accurate": 5
+    },
+    "allow_uff": false,
+    "xtb": "xtb",
+    "crest": "crest",
+    "crest_limit": 20,
+    "external_timeout_seconds": 43200,
+    "gaussian": {
+      "nproc": 24,
+      "mem": "48GB",
+      "opt_method": "B3LYP/6-31G(d)",
+      "polar_method": "B3LYP/6-31++G**",
+      "partition": "g2",
+      "setup": "/TGM/Apps/GAUSSIAN/g16.sh"
+    },
+    "imag_cutoff_cm1": 0.0,
+    "max_active": 40,
+    "max_retries": 2
+  },
+  "version": "1.0.0",
+  "rdkit": "2026.09.3",
+  "python": "3.12.16",
+  "slurm_hash": "b42b6a0189155bf06dc83bae2866c5478b17e36444925cd48083e9f5fa3e6ba8",
+  "created": "2026-12-30T16:24:39"
+}
