@@ -1,21 +1,53 @@
-MIT License
+Polyimide Educational Use Only License 1.0
+Copyright (c) 2026 jinstone2001-stack. All rights reserved.
 
-Copyright (c) 2026 jinstone2001-stack
+1. Scope
+This license covers the copyright holder's original software, scripts,
+documentation, and other original material in this version of the polyimide
+repository ("Materials"). Third-party software, data, publications, and
+other third-party content remain subject to their respective terms. This
+license does not change prior grants for versions distributed under MIT.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+2. Educational use only
+You may download, install, and run the unmodified Materials free of charge
+solely for teaching, coursework, classroom demonstrations, or personal
+study. You may make the local copies necessary for those activities.
+All other uses are prohibited, including commercial use, production,
+consulting, and research or development outside those educational activities.
+An educational affiliation alone does not qualify a use as educational.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+3. No code changes or redistribution
+You may not modify the code or scripts, create derivative software,
+redistribute, republish, sell, sublicense, or otherwise provide copies of
+the Materials to anyone, even for education or at no charge. Share a link
+to the official repository instead. Each user must obtain their own copy.
+You may supply your own inputs, set supported configuration options, and
+generate and present your own educational results with attribution.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+4. Attribution required
+Keep this license and all copyright notices intact. For every use, record
+the following credit in the associated notes or work. Include it visibly
+in any report, slides, assignment, or other material presenting results.
+
+    jinstone2001-stack, polyimide
+    https://github.com/jinstone2001-stack/polyimide
+
+5. Reserved rights
+No other rights are granted. Nothing here limits rights that cannot be
+excluded by applicable law or rights independently granted by the GitHub
+Terms of Service, including viewing and forking public repositories on
+GitHub. Permission under this license ends upon breach.
+
+6. Disclaimer
+The Materials are provided "as is", without warranty of any kind. To the
+extent permitted by law, the copyright holder is not liable for any claims
+or damages arising from their use.
+
+한국어 요약
+교육·수업·과제·개인 학습 목적으로만 무료로 사용할 수 있습니다.
+그 밖의 사용, 코드 및 스크립트 수정, 파생 소프트웨어 제작, 재배포는
+금지합니다. 교육 목적이라도 파일을 나누어 주지 말고 저장소 링크를
+공유하세요. 입력 데이터와 지원되는 설정값은 변경할 수 있습니다.
+사용할 때마다 작업 기록에 위 출처를 남기고 결과를 제시하는 모든
+자료에도 표시하세요. 제3자 자료와 이전 MIT 배포본의 권리는 유지됩니다.
+자세한 조건은 위 영문 조항을 따릅니다.
