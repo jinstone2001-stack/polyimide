@@ -2,6 +2,8 @@
 
 ## PI-Polar 1.0
 
+**서버 사용 설명서**　[GitHub에서 읽기](PI-Polar/docs/PI-Polar_1.0_Guide_KO.md) · [PDF 9쪽](PI-Polar/docs/PI-Polar_1.0_Guide_KO.pdf) · [Standard 설정](PI-Polar/docs/standard.yaml) · [전처리 SLURM](PI-Polar/docs/prepare_standard.slurm)
+
 [한국어 사용법](PI-Polar/README.md) · [소스 코드](PI-Polar/) · [원본 ZIP 내려받기](https://github.com/jinstone2001-stack/polyimide/raw/refs/heads/feature/pi-polar-1.0/PI-Polar_1.0.zip)
 
 Excel의 반복단위 SMILES에서 n=1·2 구조를 만들고 conformer를 선별합니다. Gaussian 16 입력 생성, SLURM 작업 관리, 계산 수렴 판정, 정적 분극률 Excel 집계를 지원합니다.

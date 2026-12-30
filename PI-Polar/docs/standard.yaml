@@ -1,0 +1,26 @@
+# PI-Polar 1.0   |   n = 1, 2   |   개별 프로젝트마다 동일한 설정을 사용합니다.
+# 모드: fast = RDKit만, standard = + GFN2-xTB, accurate = + CREST 후 GFN2-xTB
+mode: standard
+threads: 24
+seed: 42
+# embedding 시도 수, 힘장 최적화 최대 반복, 중원자 RMSD (Å), 에너지 범위 (kcal/mol)
+n1: {samples: 200, max_iters: 2000, rmsd: 0.50, window: 10.0, shortlist: 10}
+n2: {samples: 500, max_iters: 3000, rmsd: 0.75, window: 15.0, shortlist: 20}
+# 해당 수보다 서로 다른 수렴 구조가 적을 수 있습니다.
+keep: {fast: 3, standard: 3, accurate: 5}
+allow_uff: false
+xtb: xtb
+crest: crest
+crest_limit: 20
+external_timeout_seconds: 43200
+gaussian:
+  nproc: 24
+  mem: 48GB
+  opt_method: B3LYP/6-31G(d)
+  polar_method: B3LYP/6-31++G**
+  partition: g2
+  setup: /TGM/Apps/GAUSSIAN/g16.sh
+# 음수 진동수는 기본적으로 전부 검토. 허용 범위를 변경해도 실제 개수는 기록.
+imag_cutoff_cm1: 0.0
+max_active: 40
+max_retries: 2

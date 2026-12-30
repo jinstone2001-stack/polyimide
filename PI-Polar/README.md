@@ -1,5 +1,7 @@
 # PI-Polar 1.0
 
+**서버 사용 설명서**　[GitHub에서 읽기](docs/PI-Polar_1.0_Guide_KO.md) · [PDF 9쪽](docs/PI-Polar_1.0_Guide_KO.pdf) · [Standard 설정](docs/standard.yaml) · [전처리 SLURM](docs/prepare_standard.slurm)
+
 폴리이미드 반복단위의 SMILES에서 n=1·2 모델을 만들고, 각 모델에서 선별한 구조를 Gaussian 16으로 계산한 뒤 정적 분극률 α(0;0)을 정리하는 Linux용 Python 프로그램입니다. 사용자 예시의 **말단 Ar–CH₃와 imide N–H**를 기준으로 작성했습니다. 입력 SMILES는 이미 고리화된 중성 분자입니다.
 
 ## 1. 설치 및 첫 실행
