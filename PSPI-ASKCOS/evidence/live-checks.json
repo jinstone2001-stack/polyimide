@@ -1,0 +1,428 @@
+{
+  "scope": "Live local ASKCOS v2 via PSPI HTTP server; single run per case. Valid empty results counted separately.",
+  "start_utc": "2026-12-29T22:37:09.489203+00:00",
+  "last_request_utc": "2026-12-29T22:43:44.450961+00:00",
+  "actions": 26,
+  "passed": 68,
+  "empty": 2,
+  "checks": [
+    {
+      "case": "canonicalize",
+      "result": "ok",
+      "seconds": 0.0
+    },
+    {
+      "case": "buyables",
+      "result": "ok",
+      "seconds": 0.0,
+      "items": 1
+    },
+    {
+      "case": "history",
+      "result": "ok",
+      "seconds": 0.0
+    },
+    {
+      "case": "scscore",
+      "result": "ok",
+      "seconds": 0.25
+    },
+    {
+      "case": "complexity",
+      "result": "ok",
+      "seconds": 0.36
+    },
+    {
+      "case": "expand",
+      "result": "ok",
+      "seconds": 0.25,
+      "items": 10
+    },
+    {
+      "case": "tree",
+      "result": "ok",
+      "seconds": 5.56,
+      "paths": 4
+    },
+    {
+      "case": "feasibility",
+      "result": "ok",
+      "seconds": 0.24
+    },
+    {
+      "case": "forward",
+      "result": "ok",
+      "seconds": 0.56,
+      "items": 10,
+      "target_ranks": [
+        1
+      ]
+    },
+    {
+      "case": "conditions",
+      "result": "ok",
+      "seconds": 0.97,
+      "items": 10
+    },
+    {
+      "case": "atom_map",
+      "result": "ok",
+      "seconds": 0.25
+    },
+    {
+      "case": "classification",
+      "result": "ok",
+      "seconds": 5.24,
+      "items": 10
+    },
+    {
+      "case": "site_selectivity",
+      "result": "ok",
+      "seconds": 2.03,
+      "items": 123
+    },
+    {
+      "case": "selectivity",
+      "result": "ok",
+      "seconds": 3.61,
+      "items": 2
+    },
+    {
+      "case": "impurity",
+      "result": "ok",
+      "seconds": 5.42,
+      "candidates": 20
+    },
+    {
+      "case": "descriptors",
+      "result": "ok",
+      "seconds": 1.94
+    },
+    {
+      "case": "qm",
+      "result": "ok",
+      "seconds": 6.66
+    },
+    {
+      "case": "value",
+      "result": "ok",
+      "seconds": 2.01
+    },
+    {
+      "case": "tree_star",
+      "result": "ok",
+      "seconds": 8.94,
+      "paths": 4
+    },
+    {
+      "case": "rank_paths",
+      "result": "ok",
+      "seconds": 2.02
+    },
+    {
+      "case": "pmi",
+      "result": "ok",
+      "seconds": 4.61
+    },
+    {
+      "case": "analogs",
+      "result": "empty",
+      "seconds": 1.94,
+      "count": 0
+    },
+    {
+      "case": "ocsr",
+      "result": "ok",
+      "seconds": 8.13
+    },
+    {
+      "case": "retro",
+      "result": "ok",
+      "seconds": 0.22,
+      "items": 10
+    },
+    {
+      "case": "fastsolv",
+      "result": "ok",
+      "seconds": 7.17
+    },
+    {
+      "case": "fusion",
+      "result": "ok",
+      "seconds": 7.47
+    },
+    {
+      "case": "solubility",
+      "result": "ok",
+      "seconds": 5.92
+    },
+    {
+      "case": "conditions.FP",
+      "result": "ok",
+      "seconds": 9.8,
+      "items": 3
+    },
+    {
+      "case": "conditions.GRAPH",
+      "result": "ok",
+      "seconds": 11.26,
+      "items": 3
+    },
+    {
+      "case": "atom_map.wln",
+      "result": "ok",
+      "seconds": 3.9
+    },
+    {
+      "case": "atom_map.rxnmapper",
+      "result": "ok",
+      "seconds": 3.43
+    },
+    {
+      "case": "selectivity.qm_gnn",
+      "result": "ok",
+      "seconds": 5.47,
+      "items": 2
+    },
+    {
+      "case": "selectivity.qm_gnn_no_reagent",
+      "result": "ok",
+      "seconds": 5.19,
+      "items": 2
+    },
+    {
+      "case": "expand.hdbscan",
+      "result": "ok",
+      "seconds": 3.42,
+      "items": 10
+    },
+    {
+      "case": "expand.kmeans",
+      "result": "ok",
+      "seconds": 1.98,
+      "items": 10
+    },
+    {
+      "case": "expand.rxn_class",
+      "result": "ok",
+      "seconds": 5.08,
+      "items": 10
+    },
+    {
+      "case": "tree.score",
+      "result": "ok",
+      "seconds": 8.9,
+      "paths": 4
+    },
+    {
+      "case": "forward.wldn5.pistachio",
+      "result": "ok",
+      "seconds": 0.57,
+      "items": 10,
+      "target_ranks": [
+        1
+      ]
+    },
+    {
+      "case": "forward.wldn5.uspto_500k",
+      "result": "ok",
+      "seconds": 0.52,
+      "items": 10,
+      "target_ranks": [
+        1
+      ]
+    },
+    {
+      "case": "forward.graph2smiles.pistachio_23Q3",
+      "result": "ok",
+      "seconds": 5.94,
+      "items": 10,
+      "target_ranks": [
+        1
+      ]
+    },
+    {
+      "case": "forward.graph2smiles.USPTO_STEREO",
+      "result": "ok",
+      "seconds": 6.2,
+      "items": 10,
+      "target_ranks": [
+        1
+      ]
+    },
+    {
+      "case": "forward.augmented_transformer.pistachio_23Q3",
+      "result": "ok",
+      "seconds": 8.11,
+      "items": 10,
+      "target_ranks": [
+        1
+      ]
+    },
+    {
+      "case": "forward.augmented_transformer.USPTO_STEREO",
+      "result": "ok",
+      "seconds": 7.9,
+      "items": 10,
+      "target_ranks": [
+        1,
+        2,
+        3,
+        9
+      ]
+    },
+    {
+      "case": "retro.template_relevance.reaxys",
+      "result": "ok",
+      "seconds": 0.26,
+      "items": 10
+    },
+    {
+      "case": "retro.template_relevance.pistachio",
+      "result": "ok",
+      "seconds": 0.25,
+      "items": 10
+    },
+    {
+      "case": "retro.template_relevance.pistachio_ringbreaker",
+      "result": "ok",
+      "seconds": 0.24,
+      "items": 1
+    },
+    {
+      "case": "retro.template_relevance.bkms_metabolic",
+      "result": "ok",
+      "seconds": 0.26,
+      "items": 10
+    },
+    {
+      "case": "retro.template_relevance.reaxys_biocatalysis",
+      "result": "ok",
+      "seconds": 0.25,
+      "items": 10
+    },
+    {
+      "case": "retro.exact_match.USPTO_FULL",
+      "result": "ok",
+      "seconds": 1.91,
+      "items": 10
+    },
+    {
+      "case": "retro.exact_match.bkms",
+      "result": "empty",
+      "seconds": 1.88,
+      "items": 0
+    },
+    {
+      "case": "retro.retrosim.USPTO_FULL",
+      "result": "ok",
+      "seconds": 1.9,
+      "items": 10
+    },
+    {
+      "case": "retro.retrosim.bkms",
+      "result": "ok",
+      "seconds": 1.9,
+      "items": 5
+    },
+    {
+      "case": "retro.template_enumeration.USPTO_50k",
+      "result": "ok",
+      "seconds": 1.98,
+      "items": 10
+    },
+    {
+      "case": "retro.template_enumeration.retrobiocat",
+      "result": "ok",
+      "seconds": 1.95,
+      "items": 8
+    },
+    {
+      "case": "retro.augmented_transformer.pistachio_23Q3",
+      "result": "ok",
+      "seconds": 7.76,
+      "items": 10
+    },
+    {
+      "case": "retro.augmented_transformer.USPTO_FULL",
+      "result": "ok",
+      "seconds": 9.14,
+      "items": 10
+    },
+    {
+      "case": "retro.graph2smiles.pistachio_23Q3",
+      "result": "ok",
+      "seconds": 4.94,
+      "items": 10
+    },
+    {
+      "case": "retro.graph2smiles.USPTO_FULL",
+      "result": "ok",
+      "seconds": 4.92,
+      "items": 10
+    },
+    {
+      "case": "retro.exact_match.bkms.control",
+      "result": "ok",
+      "seconds": 2.0,
+      "items": 5
+    },
+    {
+      "case": "impurity.wldn5.uspto_500k",
+      "result": "ok",
+      "seconds": 3.04,
+      "candidates": 5
+    },
+    {
+      "case": "impurity.graph2smiles.pistachio_23Q3",
+      "result": "ok",
+      "seconds": 23.87,
+      "candidates": 13
+    },
+    {
+      "case": "impurity.graph2smiles.USPTO_STEREO",
+      "result": "ok",
+      "seconds": 22.16,
+      "candidates": 22
+    },
+    {
+      "case": "impurity.augmented_transformer.pistachio_23Q3",
+      "result": "ok",
+      "seconds": 13.9,
+      "candidates": 16
+    },
+    {
+      "case": "impurity.augmented_transformer.USPTO_STEREO",
+      "result": "ok",
+      "seconds": 13.49,
+      "candidates": 11
+    },
+    {
+      "case": "conditions.pspi",
+      "result": "ok",
+      "seconds": 0.95,
+      "items": 10
+    },
+    {
+      "case": "forward.pspi",
+      "result": "ok",
+      "seconds": 0.63,
+      "items": 10,
+      "target_ranks": [
+        3
+      ]
+    },
+    {
+      "case": "retro.pspi",
+      "result": "ok",
+      "seconds": 0.39,
+      "items": 10
+    },
+    {
+      "case": "expand.pspi",
+      "result": "ok",
+      "seconds": 0.41,
+      "items": 10
+    }
+  ]
+}

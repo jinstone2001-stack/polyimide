@@ -1,0 +1,690 @@
+{
+  "source": "ASKCOSv2, local API, measured responses (abridged)",
+  "timestamp_utc": "2026-12-29T15:54:31.228Z",
+  "model_sig": "8720f907234b",
+  "rdkit": "2026.03.6",
+  "parameters": {
+    "expand": {
+      "smiles": "S",
+      "retro_backend_options": [
+        {
+          "retro_backend": "template_relevance",
+          "retro_model_name": "reaxys",
+          "max_num_templates": 100,
+          "max_cum_prob": 0.995
+        }
+      ],
+      "atom_map_backend": "indigo",
+      "use_fast_filter": true,
+      "fast_filter_threshold": 0.75,
+      "return_reacting_atoms": true
+    },
+    "mcts": {
+      "smiles": "S",
+      "expand_one_options": {
+        "retro_backend_options": [
+          {
+            "retro_backend": "template_relevance",
+            "retro_model_name": "reaxys",
+            "max_num_templates": 100,
+            "max_cum_prob": 0.995
+          }
+        ],
+        "atom_map_backend": "indigo",
+        "use_fast_filter": true,
+        "filter_threshold": 0.75
+      },
+      "build_tree_options": {
+        "expansion_time": 5,
+        "max_depth": 5,
+        "max_branching": 15,
+        "return_first": false
+      },
+      "enumerate_paths_options": {
+        "max_paths": 3,
+        "validate_paths": true,
+        "sorting_metric": "plausibility"
+      }
+    }
+  },
+  "monomers": {
+    "TAHQ": {
+      "smiles": "O=C(Oc1ccc(OC(=O)c2ccc3c(c2)C(=O)OC3=O)cc1)c1ccc2c(c1)C(=O)OC2=O",
+      "buyables": {
+        "endpoint": "buyables/lookup",
+        "http": 200,
+        "status_code": null,
+        "ms": 4,
+        "data": {
+          "ppg": 152,
+          "source": "CS"
+        }
+      },
+      "history": {
+        "endpoint": "historian/lookup-smiles",
+        "http": 200,
+        "status_code": null,
+        "ms": 4,
+        "data": {
+          "as_reactant": 3,
+          "as_product": 3
+        }
+      },
+      "scscore": {
+        "endpoint": "scscore/call-sync",
+        "http": 200,
+        "status_code": 200,
+        "ms": 6,
+        "data": 2.5887158138098436
+      },
+      "expand": {
+        "endpoint": "tree-search/expand-one/call-sync-without-token",
+        "http": 200,
+        "status_code": 200,
+        "ms": 448,
+        "data": {
+          "count": 15,
+          "first_three": [
+            {
+              "rank": 1,
+              "reactants": "O=C(Cl)c1ccc2c(c1)C(=O)OC2=O.O=C(Cl)c1ccc2c(c1)C(=O)OC2=O.Oc1ccc(O)cc1",
+              "reaction": "O=C(Cl)c1ccc2c(c1)C(=O)OC2=O.O=C(Cl)c1ccc2c(c1)C(=O)OC2=O.Oc1ccc(O)cc1>>O=C(Oc1ccc(OC(=O)c2ccc3c(c2)C(=O)OC3=O)cc1)c1ccc2c(c1)C(=O)OC2=O",
+              "plausibility": 0.999982476234436,
+              "score": -0.01935768414531624
+            },
+            {
+              "rank": 2,
+              "reactants": "O=C(O)c1ccc2c(c1)C(=O)OC2=O.O=C(O)c1ccc2c(c1)C(=O)OC2=O.Oc1ccc(O)cc1",
+              "reaction": "O=C(O)c1ccc2c(c1)C(=O)OC2=O.O=C(O)c1ccc2c(c1)C(=O)OC2=O.Oc1ccc(O)cc1>>O=C(Oc1ccc(OC(=O)c2ccc3c(c2)C(=O)OC3=O)cc1)c1ccc2c(c1)C(=O)OC2=O",
+              "plausibility": 0.9941514134407043,
+              "score": -0.020373964938961837
+            },
+            {
+              "rank": 3,
+              "reactants": "O=C(Cl)c1ccc2c(c1)C(=O)OC2=O.O=C(Oc1ccc(O)cc1)c1ccc2c(c1)C(=O)OC2=O",
+              "reaction": "O=C(Cl)c1ccc2c(c1)C(=O)OC2=O.O=C(Oc1ccc(O)cc1)c1ccc2c(c1)C(=O)OC2=O>>O=C(Oc1ccc(OC(=O)c2ccc3c(c2)C(=O)OC3=O)cc1)c1ccc2c(c1)C(=O)OC2=O",
+              "plausibility": 0.9952077269554138,
+              "score": -651.685745153925
+            }
+          ]
+        }
+      },
+      "mcts": {
+        "endpoint": "tree-search/mcts/call-sync-without-token",
+        "http": 200,
+        "status_code": 200,
+        "ms": 5168,
+        "data": {
+          "stats": {
+            "total_iterations": 22,
+            "total_chemicals": 280,
+            "total_reactions": 325,
+            "total_templates": 325,
+            "total_paths": 3,
+            "first_path_time": 0.12960243225097656,
+            "build_time": 5.0887510776519775,
+            "path_time": 0.039153099060058594
+          },
+          "paths": [
+            {
+              "depth": 1,
+              "precursor_cost": 1.78,
+              "score": null,
+              "cluster_id": null,
+              "steps": [
+                {
+                  "reaction": "O=C(Cl)c1ccc2c(c1)C(=O)OC2=O.O=C(Cl)c1ccc2c(c1)C(=O)OC2=O.Oc1ccc(O)cc1>>O=C(Oc1ccc(OC(=O)c2ccc3c(c2)C(=O)OC3=O)cc1)c1ccc2c(c1)C(=O)OC2=O",
+                  "plausibility": 0.999982476234436
+                }
+              ],
+              "leaves": [
+                {
+                  "smiles": "O=C(Cl)c1ccc2c(c1)C(=O)OC2=O",
+                  "type": "chemical",
+                  "terminal": true,
+                  "price": 0.78
+                },
+                {
+                  "smiles": "Oc1ccc(O)cc1",
+                  "type": "chemical",
+                  "terminal": true,
+                  "price": 1
+                }
+              ],
+              "allTerminal": true
+            },
+            {
+              "depth": 1,
+              "precursor_cost": 1.78,
+              "score": null,
+              "cluster_id": null,
+              "steps": [
+                {
+                  "reaction": "O=C(O)c1ccc2c(c1)C(=O)OC2=O.O=C(O)c1ccc2c(c1)C(=O)OC2=O.Oc1ccc(O)cc1>>O=C(Oc1ccc(OC(=O)c2ccc3c(c2)C(=O)OC3=O)cc1)c1ccc2c(c1)C(=O)OC2=O",
+                  "plausibility": 0.9941514134407043
+                }
+              ],
+              "leaves": [
+                {
+                  "smiles": "O=C(O)c1ccc2c(c1)C(=O)OC2=O",
+                  "type": "chemical",
+                  "terminal": true,
+                  "price": 0.78
+                },
+                {
+                  "smiles": "Oc1ccc(O)cc1",
+                  "type": "chemical",
+                  "terminal": true,
+                  "price": 1
+                }
+              ],
+              "allTerminal": true
+            },
+            {
+              "depth": 2,
+              "precursor_cost": 2.56,
+              "score": null,
+              "cluster_id": null,
+              "steps": [
+                {
+                  "reaction": "O=C(Cl)c1ccc2c(c1)C(=O)OC2=O.O=C(Oc1ccc(O)cc1)c1ccc2c(c1)C(=O)OC2=O>>O=C(Oc1ccc(OC(=O)c2ccc3c(c2)C(=O)OC3=O)cc1)c1ccc2c(c1)C(=O)OC2=O",
+                  "plausibility": 0.9952077269554138
+                },
+                {
+                  "reaction": "O=C(Cl)c1ccc2c(c1)C(=O)OC2=O.Oc1ccc(O)cc1>>O=C(Oc1ccc(O)cc1)c1ccc2c(c1)C(=O)OC2=O",
+                  "plausibility": 0.9968321323394775
+                }
+              ],
+              "leaves": [
+                {
+                  "smiles": "O=C(Cl)c1ccc2c(c1)C(=O)OC2=O",
+                  "type": "chemical",
+                  "terminal": true,
+                  "price": 0.78
+                },
+                {
+                  "smiles": "O=C(Cl)c1ccc2c(c1)C(=O)OC2=O",
+                  "type": "chemical",
+                  "terminal": true,
+                  "price": 0.78
+                },
+                {
+                  "smiles": "Oc1ccc(O)cc1",
+                  "type": "chemical",
+                  "terminal": true,
+                  "price": 1
+                }
+              ],
+              "allTerminal": true
+            }
+          ]
+        }
+      }
+    },
+    "TmBP": {
+      "smiles": "Nc1ccc(N(c2ccc(N)cc2)c2cccc(-c3ccc(-c4ccccc4)cc3)c2)cc1",
+      "buyables": {
+        "endpoint": "buyables/lookup",
+        "http": 200,
+        "status_code": null,
+        "ms": 4,
+        "data": null
+      },
+      "history": {
+        "endpoint": "historian/lookup-smiles",
+        "http": 200,
+        "status_code": null,
+        "ms": 2,
+        "data": {
+          "as_reactant": 0,
+          "as_product": 0
+        }
+      },
+      "scscore": {
+        "endpoint": "scscore/call-sync",
+        "http": 200,
+        "status_code": 200,
+        "ms": 5,
+        "data": 3.5088013312986526
+      },
+      "expand": {
+        "endpoint": "tree-search/expand-one/call-sync-without-token",
+        "http": 200,
+        "status_code": 200,
+        "ms": 4,
+        "data": {
+          "count": 48,
+          "first_three": [
+            {
+              "rank": 1,
+              "reactants": "Brc1cccc(-c2ccc(-c3ccccc3)cc2)c1.Nc1ccc(Nc2ccc(N)cc2)cc1",
+              "reaction": "Brc1cccc(-c2ccc(-c3ccccc3)cc2)c1.Nc1ccc(Nc2ccc(N)cc2)cc1>>Nc1ccc(N(c2ccc(N)cc2)c2cccc(-c3ccc(-c4ccccc4)cc3)c2)cc1",
+              "plausibility": 0.9999809265136719,
+              "score": -89.84242786476553
+            },
+            {
+              "rank": 2,
+              "reactants": "Clc1cccc(-c2ccc(-c3ccccc3)cc2)c1.Nc1ccc(Nc2ccc(N)cc2)cc1",
+              "reaction": "Clc1cccc(-c2ccc(-c3ccccc3)cc2)c1.Nc1ccc(Nc2ccc(N)cc2)cc1>>Nc1ccc(N(c2ccc(N)cc2)c2cccc(-c3ccc(-c4ccccc4)cc3)c2)cc1",
+              "plausibility": 0.999502956867218,
+              "score": -176.0332303894794
+            },
+            {
+              "rank": 3,
+              "reactants": "O=[N+]([O-])c1ccc(N(c2ccc([N+](=O)[O-])cc2)c2cccc(-c3ccc(-c4ccccc4)cc3)c2)cc1",
+              "reaction": "O=[N+]([O-])c1ccc(N(c2ccc([N+](=O)[O-])cc2)c2cccc(-c3ccc(-c4ccccc4)cc3)c2)cc1>>Nc1ccc(N(c2ccc(N)cc2)c2cccc(-c3ccc(-c4ccccc4)cc3)c2)cc1",
+              "plausibility": 0.9998239278793335,
+              "score": -791.84336747112
+            }
+          ]
+        }
+      },
+      "mcts": {
+        "endpoint": "tree-search/mcts/call-sync-without-token",
+        "http": 200,
+        "status_code": 200,
+        "ms": 5318,
+        "data": {
+          "stats": {
+            "total_iterations": 32,
+            "total_chemicals": 561,
+            "total_reactions": 750,
+            "total_templates": 750,
+            "total_paths": 3,
+            "first_path_time": 0.1071927547454834,
+            "build_time": 5.120924472808838,
+            "path_time": 0.09236288070678711
+          },
+          "paths": [
+            {
+              "depth": 1,
+              "precursor_cost": 125.33999999999999,
+              "score": null,
+              "cluster_id": null,
+              "steps": [
+                {
+                  "reaction": "Brc1cccc(-c2ccc(-c3ccccc3)cc2)c1.Nc1ccc(Nc2ccc(N)cc2)cc1>>Nc1ccc(N(c2ccc(N)cc2)c2cccc(-c3ccc(-c4ccccc4)cc3)c2)cc1",
+                  "plausibility": 0.9999809265136719
+                }
+              ],
+              "leaves": [
+                {
+                  "smiles": "Brc1cccc(-c2ccc(-c3ccccc3)cc2)c1",
+                  "type": "chemical",
+                  "terminal": true,
+                  "price": 119.6
+                },
+                {
+                  "smiles": "Nc1ccc(Nc2ccc(N)cc2)cc1",
+                  "type": "chemical",
+                  "terminal": true,
+                  "price": 5.74
+                }
+              ],
+              "allTerminal": true
+            },
+            {
+              "depth": 1,
+              "precursor_cost": 68.39999999999999,
+              "score": null,
+              "cluster_id": null,
+              "steps": [
+                {
+                  "reaction": "Clc1cccc(-c2ccc(-c3ccccc3)cc2)c1.Nc1ccc(Nc2ccc(N)cc2)cc1>>Nc1ccc(N(c2ccc(N)cc2)c2cccc(-c3ccc(-c4ccccc4)cc3)c2)cc1",
+                  "plausibility": 0.999502956867218
+                }
+              ],
+              "leaves": [
+                {
+                  "smiles": "Clc1cccc(-c2ccc(-c3ccccc3)cc2)c1",
+                  "type": "chemical",
+                  "terminal": true,
+                  "price": 62.66
+                },
+                {
+                  "smiles": "Nc1ccc(Nc2ccc(N)cc2)cc1",
+                  "type": "chemical",
+                  "terminal": true,
+                  "price": 5.74
+                }
+              ],
+              "allTerminal": true
+            },
+            {
+              "depth": 2,
+              "precursor_cost": 6.640000000000001,
+              "score": null,
+              "cluster_id": null,
+              "steps": [
+                {
+                  "reaction": "Nc1ccc(N(c2ccc(N)cc2)c2cccc(Br)c2)cc1.OB(O)c1ccc(-c2ccccc2)cc1>>Nc1ccc(N(c2ccc(N)cc2)c2cccc(-c3ccc(-c4ccccc4)cc3)c2)cc1",
+                  "plausibility": 0.9999974966049194
+                },
+                {
+                  "reaction": "Brc1cccc(I)c1.Nc1ccc(Nc2ccc(N)cc2)cc1>>Nc1ccc(N(c2ccc(N)cc2)c2cccc(Br)c2)cc1",
+                  "plausibility": 0.9965506792068481
+                }
+              ],
+              "leaves": [
+                {
+                  "smiles": "OB(O)c1ccc(-c2ccccc2)cc1",
+                  "type": "chemical",
+                  "terminal": true,
+                  "price": 0.55
+                },
+                {
+                  "smiles": "Brc1cccc(I)c1",
+                  "type": "chemical",
+                  "terminal": true,
+                  "price": 0.35
+                },
+                {
+                  "smiles": "Nc1ccc(Nc2ccc(N)cc2)cc1",
+                  "type": "chemical",
+                  "terminal": true,
+                  "price": 5.74
+                }
+              ],
+              "allTerminal": true
+            }
+          ]
+        }
+      }
+    },
+    "PMDA": {
+      "smiles": "O=c1oc(=O)c2cc3c(=O)oc(=O)c3cc12",
+      "buyables": {
+        "endpoint": "buyables/lookup",
+        "http": 200,
+        "status_code": null,
+        "ms": 5,
+        "data": {
+          "ppg": 1,
+          "source": "EM"
+        }
+      },
+      "history": {
+        "endpoint": "historian/lookup-smiles",
+        "http": 200,
+        "status_code": null,
+        "ms": 3,
+        "data": {
+          "as_reactant": 1063,
+          "as_product": 113
+        }
+      },
+      "scscore": {
+        "endpoint": "scscore/call-sync",
+        "http": 200,
+        "status_code": 200,
+        "ms": 4,
+        "data": 1.515221044180926
+      },
+      "expand": {
+        "endpoint": "tree-search/expand-one/call-sync-without-token",
+        "http": 200,
+        "status_code": 200,
+        "ms": 105,
+        "data": {
+          "count": 2,
+          "first_three": [
+            {
+              "rank": 1,
+              "reactants": "O=C(O)c1cc(C(=O)O)c(C(=O)O)cc1C(=O)O",
+              "reaction": "O=C(O)c1cc(C(=O)O)c(C(=O)O)cc1C(=O)O>>O=c1oc(=O)c2cc3c(=O)oc(=O)c3cc12",
+              "plausibility": 0.9599947333335876,
+              "score": -0.0002560888980473416
+            },
+            {
+              "rank": 2,
+              "reactants": "O=C1OC(=O)C2=C1CC1=C(C2)C(=O)OC1=O",
+              "reaction": "O=C1OC(=O)C2=C1CC1=C(C2)C(=O)OC1=O>>O=c1oc(=O)c2cc3c(=O)oc(=O)c3cc12",
+              "plausibility": 0.9750908613204956,
+              "score": -171311.13466366974
+            }
+          ]
+        }
+      },
+      "mcts": {
+        "endpoint": "tree-search/mcts/call-sync-without-token",
+        "http": 200,
+        "status_code": 200,
+        "ms": 5158,
+        "data": {
+          "stats": {
+            "total_iterations": 31,
+            "total_chemicals": 227,
+            "total_reactions": 251,
+            "total_templates": 251,
+            "total_paths": 1,
+            "first_path_time": 0.03312993049621582,
+            "build_time": 5.119999647140503,
+            "path_time": 0.0014803409576416016
+          },
+          "paths": [
+            {
+              "depth": 1,
+              "precursor_cost": 0.2,
+              "score": null,
+              "cluster_id": null,
+              "steps": [
+                {
+                  "reaction": "O=C(O)c1cc(C(=O)O)c(C(=O)O)cc1C(=O)O>>O=c1oc(=O)c2cc3c(=O)oc(=O)c3cc12",
+                  "plausibility": 0.9599947333335876
+                }
+              ],
+              "leaves": [
+                {
+                  "smiles": "O=C(O)c1cc(C(=O)O)c(C(=O)O)cc1C(=O)O",
+                  "type": "chemical",
+                  "terminal": true,
+                  "price": 0.2
+                }
+              ],
+              "allTerminal": true
+            }
+          ]
+        }
+      }
+    },
+    "ODA": {
+      "smiles": "Nc1ccc(Oc2ccc(N)cc2)cc1",
+      "buyables": {
+        "endpoint": "buyables/lookup",
+        "http": 200,
+        "status_code": null,
+        "ms": 6,
+        "data": {
+          "ppg": 1,
+          "source": "EM"
+        }
+      },
+      "history": {
+        "endpoint": "historian/lookup-smiles",
+        "http": 200,
+        "status_code": null,
+        "ms": 4,
+        "data": {
+          "as_reactant": 879,
+          "as_product": 71
+        }
+      },
+      "scscore": {
+        "endpoint": "scscore/call-sync",
+        "http": 200,
+        "status_code": 200,
+        "ms": 5,
+        "data": 1.676845986255667
+      },
+      "expand": {
+        "endpoint": "tree-search/expand-one/call-sync-without-token",
+        "http": 200,
+        "status_code": 200,
+        "ms": 311,
+        "data": {
+          "count": 14,
+          "first_three": [
+            {
+              "rank": 1,
+              "reactants": "O=[N+]([O-])c1ccc(Oc2ccc([N+](=O)[O-])cc2)cc1",
+              "reaction": "O=[N+]([O-])c1ccc(Oc2ccc([N+](=O)[O-])cc2)cc1>>Nc1ccc(Oc2ccc(N)cc2)cc1",
+              "plausibility": 0.9296180009841919,
+              "score": -0.004448603704103649
+            },
+            {
+              "rank": 2,
+              "reactants": "Brc1ccc(Oc2ccc(Br)cc2)cc1",
+              "reaction": "Brc1ccc(Oc2ccc(Br)cc2)cc1>>Nc1ccc(Oc2ccc(N)cc2)cc1",
+              "plausibility": 0.9811663627624512,
+              "score": -0.009604965253162217
+            },
+            {
+              "rank": 3,
+              "reactants": "Nc1ccc(I)cc1.Nc1ccc(O)cc1",
+              "reaction": "Nc1ccc(I)cc1.Nc1ccc(O)cc1>>Nc1ccc(Oc2ccc(N)cc2)cc1",
+              "plausibility": 0.7505802512168884,
+              "score": -0.643425798882756
+            }
+          ]
+        }
+      },
+      "mcts": {
+        "endpoint": "tree-search/mcts/call-sync-without-token",
+        "http": 200,
+        "status_code": 200,
+        "ms": 5117,
+        "data": {
+          "stats": {
+            "total_iterations": 22,
+            "total_chemicals": 302,
+            "total_reactions": 348,
+            "total_templates": 348,
+            "total_paths": 3,
+            "first_path_time": 0.1419966220855713,
+            "build_time": 5.013076543807983,
+            "path_time": 0.06241011619567871
+          },
+          "paths": [
+            {
+              "depth": 1,
+              "precursor_cost": 0.39,
+              "score": null,
+              "cluster_id": null,
+              "steps": [
+                {
+                  "reaction": "Brc1ccc(Oc2ccc(Br)cc2)cc1>>Nc1ccc(Oc2ccc(N)cc2)cc1",
+                  "plausibility": 0.9811663627624512
+                }
+              ],
+              "leaves": [
+                {
+                  "smiles": "Brc1ccc(Oc2ccc(Br)cc2)cc1",
+                  "type": "chemical",
+                  "terminal": true,
+                  "price": 0.39
+                }
+              ],
+              "allTerminal": true
+            },
+            {
+              "depth": 1,
+              "precursor_cost": 364,
+              "score": null,
+              "cluster_id": null,
+              "steps": [
+                {
+                  "reaction": "Nc1ccc(Oc2ccc(B(O)O)cc2)cc1>>Nc1ccc(Oc2ccc(N)cc2)cc1",
+                  "plausibility": 0.9591566920280457
+                }
+              ],
+              "leaves": [
+                {
+                  "smiles": "Nc1ccc(Oc2ccc(B(O)O)cc2)cc1",
+                  "type": "chemical",
+                  "terminal": true,
+                  "price": 364
+                }
+              ],
+              "allTerminal": true
+            },
+            {
+              "depth": 1,
+              "precursor_cost": 2,
+              "score": null,
+              "cluster_id": null,
+              "steps": [
+                {
+                  "reaction": "O=[N+]([O-])c1ccc(Oc2ccc([N+](=O)[O-])cc2)cc1>>Nc1ccc(Oc2ccc(N)cc2)cc1",
+                  "plausibility": 0.9296180009841919
+                }
+              ],
+              "leaves": [
+                {
+                  "smiles": "O=[N+]([O-])c1ccc(Oc2ccc([N+](=O)[O-])cc2)cc1",
+                  "type": "chemical",
+                  "terminal": true,
+                  "price": 2
+                }
+              ],
+              "allTerminal": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  "pairs": {
+    "TAHQ+TmBP": {
+      "reactants": "O=C(Oc1ccc(OC(=O)c2ccc3c(c2)C(=O)OC3=O)cc1)c1ccc2c(c1)C(=O)OC2=O.Nc1ccc(N(c2ccc(N)cc2)c2cccc(-c3ccc(-c4ccccc4)cc3)c2)cc1",
+      "monoimide": "Nc1ccc(N(c2ccc(N3C(=O)c4ccc(C(=O)Oc5ccc(OC(=O)c6ccc7c(c6)C(=O)OC7=O)cc5)cc4C3=O)cc2)c2cccc(-c3ccc(-c4ccccc4)cc3)c2)cc1",
+      "primary": {
+        "endpoint": "fast-filter/call-sync",
+        "http": 200,
+        "status_code": 200,
+        "ms": 34,
+        "data": {
+          "prob": 0.9808657765388489,
+          "score": 0.9808657765388489,
+          "target": "Nc1ccc(N(c2ccc(N3C(=O)c4ccc(C(=O)Oc5ccc(OC(=O)c6ccc7c(c6)C(=O)OC7=O)cc5)cc4C3=O)cc2)c2cccc(-c3ccc(-c4ccccc4)cc3)c2)cc1"
+        }
+      },
+      "with_water": {
+        "endpoint": "fast-filter/call-sync",
+        "http": 200,
+        "status_code": 200,
+        "ms": 9,
+        "data": {
+          "prob": 0.9763515591621399,
+          "score": 0.9763515591621399,
+          "target": "Nc1ccc(N(c2ccc(N3C(=O)c4ccc(C(=O)Oc5ccc(OC(=O)c6ccc7c(c6)C(=O)OC7=O)cc5)cc4C3=O)cc2)c2cccc(-c3ccc(-c4ccccc4)cc3)c2)cc1.O"
+        }
+      }
+    },
+    "PMDA+ODA": {
+      "reactants": "O=c1oc(=O)c2cc3c(=O)oc(=O)c3cc12.Nc1ccc(Oc2ccc(N)cc2)cc1",
+      "monoimide": "Nc1ccc(Oc2ccc(-n3c(=O)c4cc5c(=O)oc(=O)c5cc4c3=O)cc2)cc1",
+      "primary": {
+        "endpoint": "fast-filter/call-sync",
+        "http": 200,
+        "status_code": 200,
+        "ms": 7,
+        "data": {
+          "prob": 0.8336054086685181,
+          "score": 0.8336054086685181,
+          "target": "Nc1ccc(Oc2ccc(-n3c(=O)c4cc5c(=O)oc(=O)c5cc4c3=O)cc2)cc1"
+        }
+      },
+      "with_water": {
+        "endpoint": "fast-filter/call-sync",
+        "http": 200,
+        "status_code": 200,
+        "ms": 6,
+        "data": {
+          "prob": 0.7862706184387207,
+          "score": 0.7862706184387207,
+          "target": "Nc1ccc(Oc2ccc(-n3c(=O)c4cc5c(=O)oc(=O)c5cc4c3=O)cc2)cc1.O"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PSPI · 구조 설계와 합성 검토</title>
+<style>
+:root{--navy:#1E3A5F;--deep:#0F1E33;--ink:#1B2433;--ink2:#46556b;--ink3:#66758b;--line:#D5DCE6;--bg:#F5F7FA;--soft:#EEF2F7;--amber:#8A5200}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 "Malgun Gothic","맑은 고딕",sans-serif;color:var(--ink);background:var(--bg)}a{color:var(--navy)}
+.top{background:var(--deep);color:#fff;padding:12px 24px;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}.top h1{font-size:19px;margin:0}.top p{margin:0;color:#c3cedd;font-size:13px}.top a{color:#fff;margin-left:auto;font-size:13px}
+nav{background:#fff;border-bottom:1px solid var(--line);padding:0 20px;display:flex;gap:4px;overflow-x:auto}nav button{font:inherit;border:0;background:none;padding:11px 14px;color:var(--ink2);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}nav button.on{color:var(--navy);font-weight:700;border-color:var(--navy)}nav em{font-style:normal;font-size:12px;margin-left:4px}
+.tab{display:none}.tab.on{display:block}#t-find.on{display:grid;grid-template-columns:330px minmax(0,1fr);gap:24px;padding:20px 24px;max-width:1500px;margin:auto}.page{padding:20px 24px;max-width:1240px;margin:auto}
+.side{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}.side h2{font-size:16px;margin:0 0 8px;color:var(--navy)}
+.tp{padding:10px 0 6px;border-top:1px solid var(--line)}.tp.off .tv,.tp.off [type=range],.tp.off .rg{opacity:.4}.tn{display:flex;gap:7px;align-items:center;cursor:pointer}.tn small{color:var(--ink3)}.tv{display:flex;gap:6px;margin:6px 0 2px}.tv input{width:110px}
+input,select{font:inherit;color:inherit}input[type=number],input[type=text],select{border:1px solid #b9c4d3;border-radius:5px;padding:4px 7px;background:#fff}input.bad{border-color:#b3261e;outline:1px solid #b3261e}input[type=range]{width:100%;accent-color:var(--navy);margin:4px 0 0}input[type=checkbox]{accent-color:var(--navy);width:16px;height:16px}.rg{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink3)}
+.opt{border-top:1px solid var(--line);margin-top:8px;padding-top:12px;display:grid;gap:9px}.opt label{display:flex;justify-content:space-between;align-items:center;gap:8px}.opt label.ck{justify-content:flex-start}.opt .v{display:block}
+.btn{font:inherit;font-size:14px;border:1px solid #9fb0c5;background:#fff;color:var(--navy);border-radius:6px;padding:6px 12px;cursor:pointer}.btn:hover{background:var(--soft)}.btn.up,.btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}.btn.up:hover,.btn.pri:hover{background:#16304f}
+:focus-visible{outline:2px solid #3F7CAC;outline-offset:2px}
+.rh{display:flex;align-items:baseline;gap:12px;margin-bottom:10px;flex-wrap:wrap}.rh h2{margin:0;font-size:19px;color:var(--navy)}.rh span{color:var(--ink3);font-size:13.5px}
+.warn{border:1.5px solid #B86E00;background:#FFF9EE;border-radius:8px;padding:10px 14px;margin-bottom:14px}.empty,.mut{color:var(--ink3)}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:18px}.card header{display:flex;gap:14px;align-items:flex-start}.rk{font-size:22px;font-weight:700;color:var(--navy);line-height:1.35;min-width:22px}.ti{flex:1;min-width:0}.ti h3{margin:0;font-size:18px;overflow-wrap:anywhere}.ti p{margin:4px 0 0;display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12.5px;border:1px solid;border-radius:4px;padding:1px 7px}.s-lit{color:#1f5c3a;border-color:#7fb096}.s-new{color:var(--navy);border-color:#9fb0c5}.s-unk{color:#6b3fa0;border-color:#b79ad8}.s-low{color:var(--amber);border-color:#d9a24e;background:#FFF9EE}
+.nums{display:flex;gap:18px;text-align:right}.nums b{display:block;font-size:26px;line-height:1.15;color:var(--navy)}.nums i{font-style:normal;font-size:15px}.nums span{font-size:12.5px;color:var(--ink3)}.nums .sub b{font-size:20px;line-height:1.5;color:var(--ink2)}
+.mols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.mols figure{margin:0;border:1px solid var(--line);border-radius:6px;padding:8px}.mols svg{width:100%;height:170px;display:block}.mols figcaption{font-size:13px;color:var(--ink2);border-top:1px solid var(--line);padding-top:6px}.mols figcaption b{color:var(--ink);margin-right:7px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--soft);color:var(--navy);font-size:13px}td small,th small{color:var(--ink3);font-size:12px;font-weight:400}.pt td:first-child small,.pt td:nth-child(3) small{display:block}.pt tr.off{color:var(--ink3)}.pt .ok{color:#1f5c3a;font-weight:700}.pt .ng{color:#a13a1f;font-weight:700}.ex{font-size:13px}
+.smw{margin:12px 0;display:grid;gap:5px}.sm{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px}.sm span{color:var(--ink2)}.sm code{background:var(--soft);border-radius:4px;padding:4px 8px;font:12.5px/1.5 Consolas,monospace;overflow-wrap:anywhere;user-select:all}.sm button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:4px;padding:3px 9px;cursor:pointer;color:var(--navy)}
+.nt{display:grid;grid-template-columns:64px 1fr;gap:3px 10px;margin:10px 0;font-size:14px}.nt dt{font-weight:700;color:var(--navy)}.nt dd{margin:0}.evd{margin:10px 0}.evd summary{cursor:pointer;color:var(--navy);font-weight:700}.ev{padding-left:18px;margin:8px 0;font-size:13.5px}.ev li{margin-bottom:6px}.ev small,.ev .src{color:var(--ink3)}
+.page h2{color:var(--navy);font-size:19px;margin:22px 0 8px}.page h2:first-child{margin-top:0}.page p,.page li{max-width:78ch}.row{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0;align-items:end}.row label{display:grid;gap:3px;font-size:13px;color:var(--ink2)}.row select{max-width:330px}.scroll{overflow:auto;max-height:70vh;border:1px solid var(--line);background:#fff}.scroll th{position:sticky;top:0}.dt{background:#fff}
+dialog{border:1px solid #9fb0c5;border-radius:10px;padding:20px 22px;width:min(440px,94vw);color:var(--ink)}dialog::backdrop{background:rgba(15,30,51,.45)}dialog h2{margin:0;font-size:17px;color:var(--navy)}dialog label{display:grid;grid-template-columns:86px 1fr;align-items:center;margin-top:10px}dialog label[hidden]{display:none}dialog .iv{display:flex;gap:8px;align-items:center}dialog .iv input{flex:1;min-width:0}#ue{color:#b3261e;margin:8px 0 0;min-height:1.4em;font-size:13.5px}.da{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--deep);color:#fff;padding:11px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:.2s;max-width:92vw}#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:900px){#t-find.on{grid-template-columns:1fr;padding:12px}.side{position:static;max-height:none}.mols{grid-template-columns:1fr}.card{padding:12px}.card header{flex-wrap:wrap}.pt{display:block;overflow-x:auto}.page{padding:14px 12px}}
+@media print{nav,.side,.btn,.sm button{display:none}#t-find.on{display:block}.card{break-inside:avoid}}
+</style><link rel="stylesheet" href="/workbench.css"></head><body>
+<header class="top"><a class="brand" href="/" aria-label="PSPI 홈"><svg width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.7"><path d="M5 12 19 4l14 8v16l-14 8-14-8zM5 12l14 8 14-8M19 20v16"/><circle cx="19" cy="20" r="4" fill="#fff"/></svg>PSPI <span>Designer</span></a><span class="subline">구조 설계와 합성 검토</span><button id="connect" type="button">09.askcos 확인 중</button></header>
+<nav role="tablist"><button data-tab="find" role="tab" class="on" aria-selected="true">구조 찾기</button><button data-tab="combo" role="tab" aria-selected="false">조합 직접 보기</button><button data-tab="synth" role="tab" aria-selected="false">합성 검토</button><button data-tab="log" role="tab" aria-selected="false">업데이트 기록<em id="ucount"></em></button><button data-tab="own" role="tab" aria-selected="false">내 모델<em id="ob"></em></button><button data-tab="how" role="tab" aria-selected="false">신뢰도 설명</button><button data-tab="data" role="tab" aria-selected="false">학습 데이터</button></nav>
+<section class="tab on" id="t-find"><aside class="side"><h2>목표 물성</h2><div id="tg"></div><div class="opt"><label>후보 수 <select id="n"><option>3</option><option>4</option><option>5</option></select></label><label>구조 범위 <select id="mode"><option value="all">문헌 + 변형 구조</option><option value="lit">문헌 단량체만</option><option value="var">변형 구조만</option></select></label><label class="ck"><input type="checkbox" id="noF"> 불소 없는 구조만</label><label>신뢰도 경고 기준 <b id="thv"></b></label><input type="range" id="th" aria-label="신뢰도 경고 기준" min="30" max="80" step="5"><button class="btn" id="reset">처음 값으로</button></div></aside><div id="res" aria-live="polite"></div></section>
+<section class="tab" id="t-combo"><div class="page"><h2>조합 직접 보기</h2><p>이무수물과 디아민을 골라 예측값을 보고, 사내 실측값이나 계산값을 바로 입력할 수 있습니다.</p><div class="row"><label>이무수물<select id="ca"></select></label><label>디아민<select id="cd"></select></label></div><div id="cres"></div></div></section>
+<section class="tab" id="t-log"><div class="page"><h2>업데이트 기록</h2><p>이 브라우저에 저장됩니다. 기존 HTML의 기록은 해당 파일에서 JSON으로 내보낸 뒤 여기서 불러오세요. 다른 PC나 동료와 나누려면 파일로 내보낸 뒤 그쪽에서 불러오면 됩니다.</p><div class="row"><button class="btn pri" id="exp">파일로 내보내기</button><label class="btn" style="color:var(--navy)">파일 불러오기<input type="file" id="imp" accept=".json" hidden></label></div><div id="ulog"></div></div></section>
+<section class="tab" id="t-own"><div class="page"><h2>내 모델</h2><p>직접 학습한 모델의 예측을 물성별로 넣을 수 있습니다. 기존 pspi-designer의 <b>custom/train_my_model.py</b>로 만든 <b>my_model.json</b> 파일을 불러오면, 그 물성은 내장 모델 대신 내 모델로 순위를 정합니다. 파일은 이 PC 안에서만 읽습니다.</p><div class="row"><label class="btn" style="color:var(--navy);font:inherit">my_model.json 불러오기<input type="file" id="oimp" accept=".json" hidden></label><button class="btn" style="font:inherit" id="odel">내장 모델로 되돌리기</button></div><p id="omsg" role="status"></p><div id="olist"></div></div></section>
+<section class="tab" id="t-how"><div class="page">
+<h2>신뢰도 %의 뜻</h2><p><b>실제 값이 예측값의 허용오차 안에 들 확률</b>입니다. 비슷한 구조의 실측 데이터가 많을수록 높고, 데이터에서 멀어질수록 낮아집니다. 후보 카드의 큰 숫자는 켜 둔 물성들의 평균입니다.</p><p><b>물성 점수</b>는 다른 숫자입니다. 넣은 목표를 만족할 확률을 물성별로 구해 평균(기하평균)한 값이고, 후보 순위는 이 값으로 정합니다. 전체 사양을 동시에 만족할 확률과는 다릅니다.</p>
+<h2>내장 모델의 검증 결과</h2><p>학습에서 뺀 데이터로 시험한 결과입니다. 공중합은 조성 비율로 반영했습니다.</p><div id="vt"></div><h2>신뢰도는 믿을 만한가</h2><p>같은 시험에서 프로그램이 말한 신뢰도와 실제로 맞은 비율을 비교했습니다. 두 값이 비슷하면 신뢰도 %를 그대로 받아들여도 됩니다. 예측 폭을 보정하는 계수도 이 시험 데이터로 정했으므로, 완전히 새로운 자료에서는 조금 더 어긋날 수 있습니다.</p><div id="cal"></div>
+<h2>꼭 알아 둘 점</h2><ul><li><b>순위를 정하는 용도이고, 사양 확정용은 아닙니다.</b> 특히 Tg와 신율은 처음 보는 단량체에서 거의 맞추지 못합니다.</li><li><b>Dk는 10 GHz 기준입니다.</b> 1 MHz 이하에서 잰 값도 쓰지만 주파수 차이를 따로 보정하고 불확실성을 키웠습니다. 굴절률로 계산한 유전상수는 전자 분극만 담긴 값이라 넣지 않았습니다.</li><li><b>Df 데이터는 34개뿐입니다.</b> 에스터 구조의 저Df 자료가 많아 에스터 이무수물이 자주 추천됩니다. 평균 오차가 큰 것은 OH가 많은 구조 2건(Choi 2026) 때문이고, 중앙값은 0.001 이하입니다.</li><li><b>예측은 PI 막 기준입니다.</b> 감광 처방으로 만들면 Df가 올라갑니다. 같은 조성에서 0.0050이 0.0053이 된 예(Li 2026)도 있고, 0.002가 0.007~0.008로 커진 예(Araki 2021)도 있습니다.</li><li>감도, 해상도, i-line 투과율은 구조와 함께 공개된 데이터가 부족해 예측하지 않습니다.</li><li>변형 구조는 문헌 단량체의 치환기나 연결기를 바꿔 만든 것으로, 합성과 시판 여부는 따로 확인해야 합니다.</li></ul>
+<h2>값을 입력하면</h2><p>예측 모델이 그 자리에서 다시 학습합니다. 입력한 조합뿐 아니라 비슷한 구조의 예측과 신뢰도도 함께 바뀝니다. 실측값은 크게, 계산값(MD·DFT 등)은 오차를 감안해 작게 반영합니다.</p></div></section>
+<section class="tab" id="t-data"><div class="page" style="max-width:1400px"><h2>학습 데이터</h2><p><span id="dsum"></span> PolyInfo에서 온 데이터와 사용 조건이 불분명한 공개 데이터는 쓰지 않았습니다. 단위는 CTE ppm/K, 모듈러스 GPa, Tg °C, 신율 %입니다.</p><div class="scroll" id="data"></div></div></section>
+<dialog id="dlg" aria-labelledby="dh"><form id="uform" novalidate><h2 id="dh">값 입력해 업데이트</h2><div id="dt" style="color:var(--ink2)"></div><label>물성<select id="up"></select></label><label>값<span class="iv"><input id="uv" type="number" step="any" inputmode="decimal"><span id="uu"></span></span></label><label>주파수<select id="uf"><option value="high">GHz 대역 (10 GHz 안팎)</option><option value="low">1 MHz 이하</option></select></label><label>종류<select id="uk"><option>실측</option><option>계산</option><option>문헌</option></select></label><label>비고<input id="un" type="text" placeholder="시료 번호, 경화 조건, 계산 방법"></label><p id="ue" role="alert"></p><div class="da"><button type="button" class="btn" id="ucancel">취소</button><button class="btn pri">반영</button></div></form></dialog><div id="toast" role="status"></div>
+<section class="tab" id="t-synth"><main class="lab">
+<div class="lab-title"><div><span class="eyebrow">ASKCOS v2　/　SYNTHESIS</span><h2 id="pair-title">합성 검토</h2></div>
+<div class="tools"><button id="back-design" class="btn">후보로 돌아가기</button><button id="save-results" class="btn">결과 내보내기</button></div></div>
+<div class="notice" id="service-note" hidden></div>
+<section id="comparison" hidden></section>
+<div id="pair-summary"></div>
+<section class="desk">
+<div class="tool-tabs" role="group" aria-label="합성 검토 도구">
+<button data-view="retro" aria-pressed="true">역합성 경로</button><button data-view="reaction">반응 검증</button>
+<button data-view="molecule">분자 분석</button><button data-view="records">검토 기록 <span id="count">0</span></button>
+</div>
+<div id="lab-input">
+<div id="molecule-input">
+<div id="choices" class="tools"></div>
+<div class="target-row"><label>표적 SMILES<input type="text" id="target" spellcheck="false" maxlength="2048" placeholder="단량체를 선택하거나 SMILES를 붙여 넣으세요"></label>
+<button id="canon" class="btn">구조 확인</button><label class="file-btn btn">이미지 인식<input id="mol-image" type="file" accept="image/png,image/jpeg"></label></div>
+<div id="target-preview"></div></div>
+<form id="retro-form">
+<div class="fields">
+<label>탐색 방식<select id="search-type"><option value="expand">한 단계 · 필터 포함</option><option value="tree">다단계 · MCTS</option><option value="tree_star">다단계 · Retro*</option><option value="retro">한 단계 · 원 모델</option></select></label>
+<label>역합성 모델<select id="retro-backend"></select></label><label>학습 자료<select id="retro-model"></select></label>
+<label data-tree>탐색 시간 (초)<input type="number" id="seconds" min="1" max="300" value="10"></label>
+<label data-tree>최대 깊이<input type="number" id="depth" min="1" max="15" value="5"></label>
+<label data-tree>최대 경로<input type="number" id="paths" min="1" max="200" value="10"></label>
+<label>후보 수 K<input type="number" id="top-k" min="1" max="100" value="10"></label>
+</div>
+<details id="settings"><summary>탐색 조건과 제외 목록</summary>
+<div class="fields"><label>최대 템플릿 수<input type="number" min="1" max="5000" id="templates" value="100"></label>
+<label>누적 확률 상한<input type="number" min=".001" max="1" step=".001" id="cum" value=".995"></label>
+<label id="sim-label">RetroSim 임계값<input type="number" min="0" max="1" step=".01" id="sim" value=".3"></label>
+<label data-expand class="tick"><input type="checkbox" id="filter" checked>Fast Filter</label>
+<label data-expand>개연성 하한<input type="number" min="0" max="1" step=".01" id="filter-min" value=".75"></label>
+<label data-expand>전구체 정렬<select id="ordering"><option value="relevance_heuristic">관련도</option><option value="scscore">SCScore</option></select></label>
+<label data-expand>전구체 군집<select id="group"><option value="">사용 안 함</option><option value="hdbscan">HDBSCAN</option><option value="kmeans">K-means</option><option value="rxn_class">반응 분류</option></select></label>
+<label data-expand class="tick"><input type="checkbox" id="map-sites">반응 원자 표시</label>
+<label data-expand class="tick"><input type="checkbox" id="extract-tpl">템플릿 추출</label>
+<label data-tree>분기 수<input type="number" min="1" max="100" id="branch" value="15"></label>
+<label data-tree>최대 단가 ($/g)<input type="number" min="0" max="1000000000" step="any" id="max-ppg" placeholder="제한 없음"></label>
+<label data-tree>경로 정렬<select id="sort"><option value="plausibility">개연성</option><option value="number_of_reactions">반응 수</option><option value="number_of_starting_materials">출발물질 수</option><option value="score">경로 점수</option></select></label>
+<label data-tree class="tick"><input type="checkbox" id="first-only">첫 경로에서 중단</label>
+<label data-tree class="tick"><input type="checkbox" id="score-paths">경로 점수 계산</label>
+<label data-tree class="tick"><input type="checkbox" id="cluster-paths">경로 군집</label>
+</div><div class="fields lists">
+<label data-tree>직접 보유한 물질<textarea id="owned" rows="2" placeholder="한 줄에 SMILES 하나"></textarea></label>
+<label data-expand>제외할 물질<textarea id="ban-mols" rows="2" placeholder="한 줄에 SMILES 하나"></textarea></label>
+<label data-expand>제외할 반응<textarea id="ban-rxns" rows="2" placeholder="한 줄에 반응물>>생성물 하나"></textarea></label>
+</div></details><div class="tools"><button class="btn accent" type="submit">역합성 실행</button><button id="both" class="btn" type="button">이무수물과 디아민 모두 탐색</button><button type="reset" class="btn plain">설정 초기화</button></div>
+</form>
+<form id="reaction-form" hidden><div class="tools"><button type="button" class="btn" id="imide">선택 조합의 이미드 결합식</button><button type="button" class="btn" id="split-rxn">반응식 붙여넣기</button></div>
+<div class="fields lists"><label>반응물 SMILES<textarea rows="2" id="reactants" required placeholder="여러 물질은 점(.)으로 구분"></textarea></label>
+<label>목표 생성물 SMILES<textarea rows="2" id="products" placeholder="정반응만 예측할 때는 생략 가능"></textarea></label></div>
+<div class="fields"><label>시약 SMILES<input id="reagents" type="text" placeholder="선택"></label><label>용매 SMILES<input id="solvent" type="text" placeholder="선택"></label>
+<label>검증 방법<select id="reaction-tool"></select></label>
+<label id="rx-back-l">모델<select id="rx-back"></select></label><label id="rx-model-l">학습 자료<select id="rx-model"></select></label>
+<label id="rx-k-label">결과 수<input type="number" id="rx-k" min="1" max="50" value="5"></label></div>
+<p id="rx-hint" class="hint"></p><div class="tools"><button class="btn accent" type="submit">반응 검증 실행</button>
+<button class="btn" type="button" id="validate-set">개연성 · 조건 · 정반응 순차 확인</button></div></form>
+<form id="mol-form" hidden>
+<div class="fields"><label>분자 도구<select id="mol-tool"></select></label>
+<label data-sol>용매 SMILES<input type="text" id="sol" value="O"></label>
+<label data-sol>온도 (K)<input type="number" id="temp" min="0.01" max="999.99" step="any" value="298.15"></label></div>
+<div class="tools"><button type="submit" class="btn accent">분석 실행</button></div></form>
+</div></section>
+<div id="in-progress" role="status" aria-live="polite" hidden></div>
+<section id="results" aria-live="polite"></section>
+</main></section>
+<dialog id="connection"><div class="spread"><h2>09.askcos 연결</h2><button class="btn" id="close-connect">닫기</button></div><p id="connection-status"></p>
+<div class="tools"><button class="btn accent" id="boot">서비스 연결</button><button id="probe" class="btn">다시 확인</button><button class="btn" id="cool">앱이 켠 모델 종료</button></div>
+<div id="services"></div><p><a target="_blank" rel="noopener" href="http://localhost/">ASKCOS 원본 화면 ↗</a> · <a target="_blank" rel="noopener" href="http://localhost:9100/docs">로컬 API 문서 ↗</a></p></dialog>
+<script src="/data.js"></script><script src="/engine.js"></script><script src="/app.js"></script><script src="/synthesis.js"></script></body></html>

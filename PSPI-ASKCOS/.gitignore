@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+_live/
+*.log
+.env*
+.venv/
+my_model*.json
+pspi-askcos*.json
+askcos-*.json
+pspi-designer-updates*.json
+PSPI_구조설계_업데이트_*.json
