@@ -2,9 +2,14 @@
 
 import argparse
 import json
+import os
+import shutil
 import sqlite3
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
 from zipfile import BadZipFile
 
@@ -12,7 +17,7 @@ import yaml
 
 from . import __version__
 from .gaussian import parse_log
-from .project import controller, initialize, resolve_input
+from .project import controller, initialize, preparing, resolve_input
 from .report import report
 from .scheduler import ACTIVE, print_status, refresh, retry, submit
 
@@ -72,24 +77,94 @@ def arguments():
     sub["retry"].add_argument("--create", action="store_true")
     sub["retry"].add_argument("--conf", help="예: c001")
     sub["retry"].add_argument("--failed", action="store_true", help="기본 대상은 실패한 계산")
+    sub["run"].add_argument(
+        "--stream",
+        action="store_true",
+        help="--execute와 함께 사용. n별 입력 생성 즉시 제출하고 남은 대기열까지 제출",
+    )
     sub["run"].add_argument("--all", action="store_true", help="전체 입력 처리 (기본값)")
-    a.set_defaults(id=None, n=None, mode=None, config=None, execute=False, watch=False, limit=None)
+    a.set_defaults(
+        stream=False,
+        id=None,
+        n=None,
+        mode=None,
+        config=None,
+        execute=False,
+        watch=False,
+        limit=None,
+    )
     return a
 
 
+def pending(p):
+    return any(j["state"] == "GJF_READY" and j["phase"] == "GENERATED" for j in p.jobs())
+
+
 def monitor(o):
-    # Unlock between polls so that other read/update commands can run.
+    # A watch can outlive the first wave of jobs while the next model is building.
+    poll = argparse.Namespace(**vars(o))
+    poll.action = "submit"
     while True:
         time.sleep(o.interval)
-        with controller(o) as p:
+        with controller(poll) as p:
             refresh(p)
             if submit(p, True):
                 return 2
             counts = print_status(p)
-            p.which = p.n = None
             report(p)
-            if not any(counts[k] for k in ACTIVE | {"GJF_READY"}):
-                return int(any(k != "COMPLETED" for k in counts))
+            if counts["SUBMITTING"]:
+                raise RuntimeError("제출 결과 미확인. squeue 및 sacct를 확인하세요.")
+            if preparing(p.root) or pending(p):
+                continue
+            if o.watch and any(counts[k] for k in ACTIVE):
+                continue
+            incomplete = any(b["phase"] != "GENERATED" for b in p.branches())
+            return int(incomplete or any(k not in ACTIVE | {"COMPLETED"} for k in counts))
+
+
+@contextmanager
+def refill(o):
+    """Poll capacity while the producer is in a potentially long xTB/CREST run.
+
+    The worker owns its SQLite connection. The owner releases the controller
+    lock before joining, including after Ctrl+C or an error in preparation.
+    """
+    stop = threading.Event()
+    start = threading.Event()
+    poll = argparse.Namespace(**vars(o))
+    poll.action = "submit"
+
+    def worker():
+        start.wait()
+        while not stop.wait(o.interval):
+            with controller(poll) as p:
+                if stop.is_set():
+                    return
+                refresh(p)
+                if pending(p) and submit(p, True):
+                    raise RuntimeError("자동 제출 중단. status로 SLURM 제출 상태를 확인하세요.")
+
+    if not o.stream:
+        yield None
+        return
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        task = pool.submit(worker)
+
+        def dispatch(p):
+            if task.done():
+                task.result()
+            if not start.is_set():
+                refresh(p)
+                start.set()
+            if pending(p) and submit(p, True):
+                raise RuntimeError("자동 제출 중단. status로 SLURM 제출 상태를 확인하세요.")
+
+        try:
+            yield dispatch
+        finally:
+            stop.set()
+            start.set()
+            task.result()
 
 
 def perform(o):
@@ -102,6 +177,10 @@ def perform(o):
         result = parse_log(o.log)
         print(json.dumps(result, indent=2, ensure_ascii=False))
         return 0 if result["status"] == "COMPLETED" else 1
+    if o.stream and (not o.execute or o.limit is not None):
+        raise ValueError("--stream은 --execute와 함께 사용하고 --limit은 제외하세요.")
+    if o.stream and (os.name != "posix" or not shutil.which("sbatch")):
+        raise ValueError("--stream에는 POSIX 서버와 sbatch가 필요합니다.")
     if o.watch and (not o.execute or o.limit or o.id or o.n):
         raise ValueError(
             "--watch는 전체 프로젝트에 --execute와 함께 사용합니다. --limit, --id, --n은 제외하세요."
@@ -110,11 +189,13 @@ def perform(o):
         o.input = resolve_input(o.input)
         print(f"입력 파일 {o.input.resolve()}")
     issues = 0
-    with controller(o) as p:
+    with refill(o) as dispatch, controller(o) as p:
         if o.action in ("validate", "build", "prepare", "run"):
             issues += p.register(o.input)
         if o.action in ("prepare", "generate", "optimize", "resume", "run"):
-            issues += p.process(o.action)
+            if dispatch:
+                dispatch(p)
+            issues += p.process(o.action, on_ready=dispatch)
         if o.action in ("submit", "retry", "analyze", "status") or o.action == "run":
             refresh(p, all_logs=o.action == "analyze")
         if o.action == "retry":
@@ -124,6 +205,8 @@ def perform(o):
             if fails:
                 return 2
         counts = print_status(p)
+        producer_active = o.action == "submit" and preparing(p.root)
+        follow = pending(p) or (o.watch and (producer_active or any(counts[k] for k in ACTIVE)))
         if o.action in (
             "run",
             "analyze",
@@ -137,7 +220,7 @@ def perform(o):
         ):
             p.which = p.n = None
             report(p)
-    if o.watch and any(counts[k] for k in ACTIVE | {"GJF_READY"}):
+    if (o.watch or o.stream) and follow:
         issues += monitor(o)
     return 1 if issues else 0
 

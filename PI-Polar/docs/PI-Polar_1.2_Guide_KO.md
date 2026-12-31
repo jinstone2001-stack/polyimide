@@ -1,6 +1,6 @@
-# PI-Polar 1.1 사용 설명서
+# PI-Polar 1.2 사용 설명서
 
-**Linux · SLURM g2 · Gaussian 16**　 |　 [배포 코드](https://github.com/jinstone2001-stack/polyimide/tree/feature/pi-polar-1.1/PI-Polar)
+**Linux · SLURM g2 · Gaussian 16**　 |　 [배포 코드](https://github.com/jinstone2001-stack/polyimide/tree/feature/pi-polar-1.2/PI-Polar)
 
 ## 01　fast에서 standard로 전환
 
@@ -44,7 +44,7 @@ python "$PI" analyze --work "$W"
 ### 찾아보기
 
 2쪽 설치·CSV/Excel　/　3쪽 SLURM 전처리　/　4쪽 명령 13개　/　5쪽 전체 옵션  
-6쪽 conformer 설정　/　7쪽 Gaussian·서버 설정　/　8쪽 제출·재시도　/　9쪽 분석·오류　/　10쪽 말단기 설정
+6쪽 conformer 설정　/　7쪽 Gaussian·서버 설정　/　8쪽 제출·재시도　/　9쪽 분석·오류　/　10쪽 말단기 설정　/　11쪽 전처리 중 제출
 
 ---
 
@@ -98,7 +98,7 @@ original의 n=1은 Ar–CH₃와 imide NH를 보존합니다. n=2는 접합부�
 
 ## 03　SLURM으로 전처리 실행
 
-> **로그인 노드에서 무거운 계산을 피하려면 이 방법을 사용하세요.** 아래 파일은 전처리만 수행합니다. Gaussian 제출은 전처리가 끝난 뒤 별도로 실행합니다.
+> **로그인 노드에서 무거운 계산을 피하려면 이 방법을 사용하세요.** 아래 파일은 전처리만 수행합니다. 전처리 중 제출하려면 11쪽을 참고하세요.
 
 ### 1　작업 폴더에 prepare_standard.slurm 저장
 
@@ -132,7 +132,7 @@ squeue -u "$USER"
 ls -lt prepare_*.out prepare_*.err
 ```
 
-`prepare_작업번호.out`에서 xTB 경로와 처리 개수를 확인하고 오류는 같은 번호의 .err에서 찾습니다. 진행 중에는 프로젝트 잠금 때문에 status가 일시적으로 거절될 수 있습니다.
+`prepare_작업번호.out`에서 xTB 경로와 처리 개수를 확인하고 오류는 같은 번호의 .err에서 찾습니다. 전처리 중에도 status와 analyze를 실행할 수 있습니다.
 
 ```bash
 tail -n 20 work_standard/pipeline.log
@@ -194,7 +194,7 @@ python "$PI" resume --work "$W"
 | init | `--input` |
 | validate · build · prepare | `--input` `--work` `--config` `--mode` |
 | optimize · generate · resume | `--work` `--id` `--n` |
-| run | `--input` `--work` `--config` `--mode` `--all` `--execute` `--limit` `--watch` `--interval` |
+| run | `--input` `--work` `--config` `--mode` `--all` `--stream` `--execute` `--limit` `--watch` `--interval` |
 | submit | `--work` `--id` `--n` `--execute` `--limit` `--watch` `--interval` |
 | status · analyze | `--work` |
 | retry | `--work` `--id` `--n` `--conf` `--failed` `--create` |
@@ -215,11 +215,11 @@ python "$PI" resume --work "$W"
 | `--execute` | 실제 sbatch 제출을 허용하는 스위치 |
 | `--limit` | 이번 호출에서 제출할 최대 작업 수. 1 이상의 정수 |
 | `--watch` | 전체 프로젝트 반복 제출·집계. --execute 필수. --limit, --id, --n과 함께 쓸 수 없음 |
-| `--interval` | 반복 확인 주기. 기본 300초. 양의 정수이며 watch에서만 작동 |
+| `--interval` | 반복 확인 주기. 기본 300초. 양의 정수이며 watch 또는 stream에 적용 |
 | `--create` | retry에서 새 시도 폴더와 입력 생성 |
 | `--all` · `--failed` | 각각 run의 전체 처리와 retry의 실패 대상 지정. 둘 다 기본 동작과 동일 |
 
-`--threads`, `--keep`, `--seed`, `--partition`은 v1.1 명령행 옵션에 없습니다. 6~7쪽의 YAML 설정에서 변경합니다.
+`--threads`, `--keep`, `--seed`, `--partition`은 v1.2 명령행 옵션에 없습니다. 6~7쪽의 YAML 설정에서 변경합니다.
 
 
 ---
@@ -299,7 +299,7 @@ python "$PI" status --work trial01
 
 - 표의 점은 YAML의 들여쓰기 관계입니다. 예를 들어 gaussian 아래의 mem을 바꾸세요. 파일 최상단에 gaussian.mem이라는 새 키를 추가하면 적용되지 않습니다.
 - 전처리 CPU는 threads와 전처리 배치의 --cpus-per-task를 함께 맞춥니다. Gaussian CPU는 gaussian 아래의 nproc으로 따로 지정합니다.
-- method 값은 공백이나 # 없이 방법/기저 한 덩어리로 씁니다. v1.1에서 전하·다중도는 0 1, Opt Freq와 Polar 경로, SCF=Tight, Int=UltraFine은 고정입니다.
+- method 값은 공백이나 # 없이 방법/기저 한 덩어리로 씁니다. v1.2에서 전하·다중도는 0 1, Opt Freq와 Polar 경로, SCF=Tight, Int=UltraFine은 고정입니다.
 - 설정은 처음 등록할 때 project.db에 보관합니다. settings.json은 확인용 파일입니다. 기존 프로젝트의 설정을 바꾸려면 새 --work를 사용하세요. 새 YAML은 기본값과 자동 병합되지 않습니다.
 
 ---
@@ -386,8 +386,8 @@ python "$PI" analyze --work "$W"
 
 최종 Polar 단계 Alpha(0;0)의 iso 첫 열이 원자단위 분극률입니다. dipole orientation을 우선하며 실제 좌표계를 orientation 열에 기록합니다. 음수 모드 개수와 최저 진동수도 확인하세요. analyze 실행 시 보고서가 갱신되므로 직접 편집한 결과는 다른 이름으로 보관합니다.
 
-**기준 버전**　jinstone2001-stack/polyimide · feature/pi-polar-1.1 · 말단기 선택 지원판  
-[사용 조건 및 출처 표시](https://github.com/jinstone2001-stack/polyimide/blob/feature/pi-polar-1.1/LICENSE)
+**기준 버전**　jinstone2001-stack/polyimide · feature/pi-polar-1.2 · 전처리 중 제출 지원판  
+[사용 조건 및 출처 표시](https://github.com/jinstone2001-stack/polyimide/blob/feature/pi-polar-1.2/LICENSE)
 
 ---
 
@@ -433,3 +433,54 @@ python "$APP/main.py" submit --work work_CH3 --limit 1
 - 각 모델의 structure.svg에서 청록색 말단과 주황색 내부 결합을 확인하세요. structure.json과 Gaussian 입력 제목에도 설정이 표시됩니다.
 - 결과 Excel의 Summary, Monomer, Dimer, Structures에서 capping 열을 확인하세요. terminal_ar와 terminal_n은 말단의 방향족 탄소와 imide 질소 번호입니다.
 - 말단기마다 새 --work를 지정합니다. 기존 1.0 프로젝트 전처리는 1.0에서 이어가세요. examples/ready는 original 설정의 예시입니다.
+
+---
+
+## 11　전처리 중 Gaussian 작업 제출
+
+**두 방법 중 하나만 선택하세요.** 입력 파일이 있는 폴더에서 실행합니다. 두 방법 모두 실제 계산을 제출합니다.
+
+### A　계산 노드에서 sbatch를 사용할 수 있을 때
+
+~~~bash
+sbatch ~/python/PI-Polar/docs/run_stream.slurm --input input.csv --interval 60
+~~~
+
+위 스크립트는 계산 노드에서 다음 명령을 실행합니다. 직접 실행할 때는 계산 자원을 먼저 확보하세요.
+
+~~~bash
+python ~/python/PI-Polar/main.py run --mode standard --work work_standard \
+  --input input.csv --execute --stream --interval 60
+~~~
+
+각 n의 입력 파일이 모두 완성되면 바로 제출합니다. 예를 들어 n=2를 최적화하는 동안 n=1 계산을 시작할 수 있습니다. max_active 한도가 차면 60초마다 빈자리를 확인합니다. 기본 간격은 300초입니다.
+
+마지막 제출 후 관리 프로세스가 종료됩니다. 계산 종료까지 추적하려면 --watch를 추가하세요. 이 경우 전처리용 자원도 계속 점유하므로 B 방법을 권장합니다. --stream은 run에서 --execute와 함께 사용하며 --limit과 함께 쓸 수 없습니다.
+
+### B　전처리와 제출을 별도 세션에서 관리할 때
+
+~~~bash
+sbatch ~/python/PI-Polar/docs/prepare_standard.slurm --input input.csv
+~~~
+
+배치 작업이 시작되고 입력 목록이 등록된 후 같은 경로의 별도 터미널에서 실행하세요. 이미 v1.2로 prepare 중이라면 아래 명령만 실행합니다.
+
+~~~bash
+PI=~/python/PI-Polar/main.py
+python "$PI" submit --work work_standard --execute --watch --interval 60
+~~~
+
+첫 입력이 없어도 전처리가 진행 중이면 기다립니다. --watch를 빼면 현재 제출 가능한 작업만 한 번 제출합니다. 이후 같은 명령을 반복해도 대기·실행·완료 작업은 건너뜁니다. 실패한 계산은 retry 절차를 따르세요.
+
+### 진행 상황 확인과 재개
+
+~~~bash
+PI=~/python/PI-Polar/main.py
+python "$PI" status --work work_standard
+python "$PI" analyze --work work_standard
+~~~
+
+같은 폴더의 전처리는 한 번에 하나만 허용합니다. 관리 명령은 상태 갱신 중 잠시 기다릴 수 있습니다. 전처리가 중단되면 resume --work work_standard로 재개하고 필요하면 B의 제출 명령을 다시 실행하세요.
+
+> **버전 전환**　v1.1 관리 프로세스를 종료한 후 같은 설정과 RDKit 환경에서 v1.2를 사용하세요. 공유 저장소는 노드 간 파일 잠금을 지원해야 합니다. SUBMITTING 상태가 남아 있으면 squeue와 sacct에서 제출 여부를 먼저 확인하세요.
+

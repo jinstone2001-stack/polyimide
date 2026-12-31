@@ -1,6 +1,56 @@
-# PI-Polar 1.1
+# PI-Polar 1.2
 
-**서버 사용 설명서**　[GitHub에서 읽기](docs/PI-Polar_1.1_Guide_KO.md) · [PDF 10쪽](docs/PI-Polar_1.1_Guide_KO.pdf) · [Standard 설정](docs/standard.yaml) · [전처리 SLURM](docs/prepare_standard.slurm)
+**서버 사용 설명서**　[GitHub에서 읽기](docs/PI-Polar_1.2_Guide_KO.md) · [PDF 11쪽](docs/PI-Polar_1.2_Guide_KO.pdf) · [Standard 설정](docs/standard.yaml) · [전처리 SLURM](docs/prepare_standard.slurm)
+
+## 전처리 중 Gaussian 작업 제출
+
+**두 방법 중 하나만 선택하세요.** 입력 파일이 있는 폴더에서 실행합니다. 두 방법 모두 실제 계산을 제출합니다.
+
+### A　계산 노드에서 sbatch를 사용할 수 있을 때
+
+~~~bash
+sbatch ~/python/PI-Polar/docs/run_stream.slurm --input input.csv --interval 60
+~~~
+
+위 스크립트는 계산 노드에서 다음 명령을 실행합니다. 직접 실행할 때는 계산 자원을 먼저 확보하세요.
+
+~~~bash
+python ~/python/PI-Polar/main.py run --mode standard --work work_standard \
+  --input input.csv --execute --stream --interval 60
+~~~
+
+각 n의 입력 파일이 모두 완성되면 바로 제출합니다. 예를 들어 n=2를 최적화하는 동안 n=1 계산을 시작할 수 있습니다. max_active 한도가 차면 60초마다 빈자리를 확인합니다. 기본 간격은 300초입니다.
+
+마지막 제출 후 관리 프로세스가 종료됩니다. 계산 종료까지 추적하려면 --watch를 추가하세요. 이 경우 전처리용 자원도 계속 점유하므로 B 방법을 권장합니다. --stream은 run에서 --execute와 함께 사용하며 --limit과 함께 쓸 수 없습니다.
+
+### B　전처리와 제출을 별도 세션에서 관리할 때
+
+~~~bash
+sbatch ~/python/PI-Polar/docs/prepare_standard.slurm --input input.csv
+~~~
+
+배치 작업이 시작되고 입력 목록이 등록된 후 같은 경로의 별도 터미널에서 실행하세요. 이미 v1.2로 prepare 중이라면 아래 명령만 실행합니다.
+
+~~~bash
+PI=~/python/PI-Polar/main.py
+python "$PI" submit --work work_standard --execute --watch --interval 60
+~~~
+
+첫 입력이 없어도 전처리가 진행 중이면 기다립니다. --watch를 빼면 현재 제출 가능한 작업만 한 번 제출합니다. 이후 같은 명령을 반복해도 대기·실행·완료 작업은 건너뜁니다. 실패한 계산은 retry 절차를 따르세요.
+
+### 진행 상황 확인과 재개
+
+~~~bash
+PI=~/python/PI-Polar/main.py
+python "$PI" status --work work_standard
+python "$PI" analyze --work work_standard
+~~~
+
+같은 폴더의 전처리는 한 번에 하나만 허용합니다. 관리 명령은 상태 갱신 중 잠시 기다릴 수 있습니다. 전처리가 중단되면 resume --work work_standard로 재개하고 필요하면 B의 제출 명령을 다시 실행하세요.
+
+> **버전 전환**　v1.1 관리 프로세스를 종료한 후 같은 설정과 RDKit 환경에서 v1.2를 사용하세요. 공유 저장소는 노드 간 파일 잠금을 지원해야 합니다. SUBMITTING 상태가 남아 있으면 squeue와 sacct에서 제출 여부를 먼저 확인하세요.
+
+examples/ready는 v1.1 호환성 확인용 예시입니다.
 
 폴리이미드 반복단위의 SMILES에서 n=1·2 모델을 만들고, 각 모델에서 선별한 구조를 Gaussian 16으로 계산한 뒤 정적 분극률 α(0;0)을 정리하는 Linux용 Python 프로그램입니다. 사용자 예시의 **말단 Ar–CH₃와 imide N–H**를 기준으로 작성했습니다. 입력 SMILES는 이미 고리화된 중성 분자입니다.
 
@@ -136,7 +186,7 @@ python main.py prepare --input Input.xlsx
 sbatch templates/prepare.slurm --input Input.xlsx
 ```
 
-배치 파일은 현재의 Python 가상환경이 SLURM 작업에 전달된다고 가정합니다. 클러스터에서 환경을 초기화하면 `templates/prepare.slurm` 안에서 가상환경과 필요한 모듈을 활성화하세요. 배치 전처리 종료 후 제출합니다.
+배치 파일은 현재의 Python 가상환경이 SLURM 작업에 전달된다고 가정합니다. 클러스터에서 환경을 초기화하면 `templates/prepare.slurm` 안에서 가상환경과 필요한 모듈을 활성화하세요. 전처리 중에도 이미 생성된 입력을 제출할 수 있습니다.
 
 ```bash
 python main.py submit --limit 1
@@ -263,7 +313,7 @@ python main.py parse /path/to/opt_g16.log
 
 재시도는 `FAILED` 또는 `SUBMIT_FAILED`를 대상으로 최초 시도 외 최대 두 차례 같은 입력을 새 디렉터리에 복사합니다. 기존 체크포인트는 보존하며 새 시도는 처음부터 계산합니다. SCF 옵션 변경, 허수 모드 변위, 체크포인트 재시작은 자동으로 수행하지 않습니다. 입력과 템플릿을 직접 변경하면 무결성 검사가 `REVIEW`로 분류하므로 조건 변경은 새 프로젝트로 진행하세요.
 
-프로젝트를 이동할 때는 `project.db`를 포함한 전체 폴더를 함께 옮깁니다. 고유 ID는 두 이름과 원래 SMILES를 기준으로 유지합니다. 같은 프로젝트에 새 목록을 등록하면 현재 목록의 항목만 다음 제출과 결과 요약에 포함됩니다. 이전 디렉터리는 보존합니다. 관리 프로세스 한 개가 SQLite에 쓰고 계산 노드는 파일만 기록합니다. 파일 잠금을 지원하는 저장소를 사용하세요.
+프로젝트를 이동할 때는 `project.db`를 포함한 전체 폴더를 함께 옮깁니다. 고유 ID는 두 이름과 원래 SMILES를 기준으로 유지합니다. 같은 프로젝트에 새 목록을 등록하면 현재 목록의 항목만 다음 제출과 결과 요약에 포함됩니다. 이전 디렉터리는 보존합니다. 같은 폴더에서는 전처리 하나만 실행됩니다. 제출·조회·분석은 상태 갱신 시 잠시 서로 기다릴 수 있습니다. 파일 잠금을 지원하는 저장소를 사용하세요.
 
 ## 8. 구성과 검증 범위
 

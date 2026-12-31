@@ -11,7 +11,7 @@ import platform
 import re
 import sqlite3
 from collections import defaultdict
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from datetime import datetime
 from pathlib import Path
 from traceback import format_exc
@@ -278,9 +278,9 @@ class Project:
                         raise ValueError(
                             "계산 설정이 달라졌습니다. 다른 --work 경로를 지정하세요. 이어서 계산하려면 resume"
                         )
-                if (
-                    snap["slurm_hash"] != digest(TEMPLATE.read_bytes())
-                    or snap["version"] != __version__
+                if snap["slurm_hash"] != digest(TEMPLATE.read_bytes()) or snap["version"] not in (
+                    "1.1.0",
+                    __version__,
                 ):
                     raise ValueError("템플릿 또는 코드 버전 변경. 새 --work 사용")
                 if snap["rdkit"] != rdBase.rdkitVersion:
@@ -389,7 +389,7 @@ class Project:
 
     def jobs(self, history=False, all_units=False):
         data = self.db.execute(
-            """SELECT a.*,u.da,u.dh,u.xrow,u.smi,u.active,b.info FROM attempts a
+            """SELECT a.*,u.da,u.dh,u.xrow,u.smi,u.active,b.info,b.phase FROM attempts a
            JOIN units u ON u.id=a.uid JOIN branches b ON b.uid=a.uid AND b.n=a.n
            WHERE (? OR u.active=1) AND (? OR a.attempt=(SELECT MAX(s.attempt) FROM attempts s
            WHERE s.uid=a.uid AND s.n=a.n AND s.cf=a.cf))
@@ -467,7 +467,23 @@ class Project:
             self.add_attempt(uid, n, meta, make_input(m, title, g), script(g), 1)
         return len(data["selected"])
 
-    def process(self, action):
+    @contextmanager
+    def computing(self):
+        """Keep the producer lease, release only the short state lock during chemistry."""
+        if self.db.in_transaction:
+            raise RuntimeError("전처리 중 미완료 DB 트랜잭션")
+        if os.name != "posix":
+            yield
+            return
+        import fcntl
+
+        fcntl.flock(self.state_file, fcntl.LOCK_UN)
+        try:
+            yield
+        finally:
+            fcntl.flock(self.state_file, fcntl.LOCK_EX)
+
+    def process(self, action, on_ready=None):
         failed = 0
         for r in self.branches():
             uid, n = r["uid"], r["n"]
@@ -487,7 +503,13 @@ class Project:
                             idx += 1
                         dest.rename(old)
                     self.say(f"{tag} {chain.formula} {self.cfg['mode']} 탐색 시작")
-                    result = optimize(chain, n, self.cfg, dest)
+                    with self.db:
+                        self.db.execute(
+                            "UPDATE branches SET phase='PREPARING',detail='' WHERE uid=? AND n=?",
+                            (uid, n),
+                        )
+                    with self.computing():
+                        result = optimize(chain, n, self.cfg, dest)
                     self.say(
                         f"{tag} 생성 {result['embedded']}, FF 수렴·검증 {result['ff_valid']}, 선별 {len(result['selected'])}"
                     )
@@ -509,23 +531,60 @@ class Project:
                     "UPDATE branches SET phase=?,detail=? WHERE uid=? AND n=?",
                     (phase, reason, uid, n),
                 )
+            if phase == "GENERATED" and on_ready:
+                on_ready(self)
         return failed
+
+
+PRODUCERS = {"validate", "build", "prepare", "generate", "optimize", "resume", "run"}
+
+
+@contextmanager
+def preparation_lease(root):
+    """A kernel lock survives long calculations but is released on process death."""
+    if os.name != "posix":
+        raise RuntimeError("동시 전처리는 Linux/POSIX 서버에서 실행하세요.")
+    import fcntl
+
+    with (root / ".prepare.lock").open("a+") as lease:
+        try:
+            fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise RuntimeError(
+                "이미 전처리가 진행 중입니다. 같은 --work에서 중복 실행할 수 없습니다."
+            ) from exc
+        yield
+
+
+def preparing(root):
+    """Probe without waiting or trusting a stale PID file."""
+    if os.name != "posix":
+        return False
+    import fcntl
+
+    with (root / ".prepare.lock").open("a+") as probe:
+        try:
+            fcntl.flock(probe, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return True
+    return False
 
 
 @contextmanager
 def controller(opts):
-    # Only this process writes the database. Compute nodes produce plain files.
-    root = Path(opts.work)
+    root = Path(opts.work).resolve()
     root.mkdir(exist_ok=True, parents=True)
-    with (root / ".controller.lock").open("a+") as lock:
+    producer = opts.action in PRODUCERS
+    # Register only one input list at a time. Serialize sbatch decisions, reports
+    # and publication. Never hold a SQLite transaction across a chemistry call.
+    lease = preparation_lease(root) if producer and os.name == "posix" else nullcontext()
+    with lease, (root / ".controller.lock").open("a+") as lock:
         if os.name == "posix":
             import fcntl
 
-            try:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError:
-                raise RuntimeError("다른 관리 프로세스 실행 중. 완료 후 다시 실행하세요.")
+            fcntl.flock(lock, fcntl.LOCK_EX)
         p = Project(root, opts)
+        p.state_file = lock
         try:
             yield p
         finally:

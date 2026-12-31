@@ -172,7 +172,9 @@ def print_status(p):
 
 
 def submit(p, execute=False, limit=None):
-    jobs = [j for j in p.jobs() if j["state"] == "GJF_READY"]
+    # A killed generator may have inserted only some conformers. Wait for the
+    # group to be marked GENERATED before any member becomes eligible.
+    jobs = [j for j in p.jobs() if j["state"] == "GJF_READY" and j["phase"] == "GENERATED"]
     occupied = sum(j["state"] in ACTIVE for j in p.jobs(all_units=True))
     capacity = max(0, p.cfg["max_active"] - occupied)
     jobs = jobs[: min(limit or capacity, capacity)]

@@ -1,4 +1,4 @@
-# PI-Polar 1.1   |   n = 1, 2   |   개별 프로젝트마다 동일한 설정을 사용합니다.
+# PI-Polar 1.2   |   n = 1, 2   |   개별 프로젝트마다 동일한 설정을 사용합니다.
 # 모드: fast = RDKit만, standard = + GFN2-xTB, accurate = + CREST 후 GFN2-xTB
 mode: fast
 # 양쪽 말단 선택 (original = Ar-CH3 / N-H, H, CH3, C6H5)
