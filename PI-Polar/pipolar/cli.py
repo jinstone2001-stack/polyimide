@@ -12,7 +12,7 @@ import yaml
 
 from . import __version__
 from .gaussian import parse_log
-from .project import controller, initialize
+from .project import controller, initialize, resolve_input
 from .report import report
 from .scheduler import ACTIVE, print_status, refresh, retry, submit
 
@@ -26,14 +26,14 @@ def positive(x):
 
 def arguments():
     a = argparse.ArgumentParser(
-        prog="python main.py", description="PI-Polar | Excel → Ar–N → Gaussian 16 → α(0;0)"
+        prog="python main.py", description="PI-Polar | Excel/CSV → Ar–N → Gaussian 16 → α(0;0)"
     )
     a.add_argument("--version", action="version", version=__version__)
     choices = a.add_subparsers(dest="action", required=True)
     sub = {}
     titles = {
-        "init": "예시 Excel을 새로 작성",
-        "validate": "Excel 검증, n=1/2 구조 및 연결부 그림 저장",
+        "init": "예시 Excel/CSV을 새로 작성",
+        "validate": "Excel/CSV 검증, n=1/2 구조 및 연결부 그림 저장",
         "build": "validate와 동일",
         "optimize": "등록된 구조의 conformer 탐색",
         "generate": "선별된 구조에서 Gaussian 입력 생성",
@@ -52,7 +52,7 @@ def arguments():
             cmd.add_argument("log", type=Path)
             continue
         if name in ("init", "validate", "build", "prepare", "run"):
-            cmd.add_argument("--input", default="Input.xlsx", type=Path)
+            cmd.add_argument("--input", type=Path, help="입력 .xlsx 또는 .csv 경로")
         if name == "init":
             continue
         cmd.add_argument("--work", type=Path, default=Path("work"))
@@ -94,7 +94,7 @@ def monitor(o):
 
 def perform(o):
     if o.action == "init":
-        initialize(o.input)
+        initialize(o.input or Path("Input.xlsx"))
         return 0
     if o.action == "parse":
         if not o.log.is_file():
@@ -106,6 +106,9 @@ def perform(o):
         raise ValueError(
             "--watch는 전체 프로젝트에 --execute와 함께 사용합니다. --limit, --id, --n은 제외하세요."
         )
+    if o.action in ("validate", "build", "prepare", "run"):
+        o.input = resolve_input(o.input)
+        print(f"입력 파일 {o.input.resolve()}")
     issues = 0
     with controller(o) as p:
         if o.action in ("validate", "build", "prepare", "run"):

@@ -8,13 +8,13 @@
 
 ### 1　입력 파일이 있는 폴더에서 준비
 
-아래 예시는 설치 위치가 `~/python/PI-Polar`, 입력 파일명이 소문자 `input.xlsx`일 때입니다. 실제 경로와 대소문자에 맞춰 바꾸세요. Python 환경을 활성화한 뒤 실행합니다.
+아래 예시는 설치 위치가 `~/python/PI-Polar`, 입력 파일명이 소문자 `input.csv`일 때입니다. 실제 경로와 대소문자에 맞춰 바꾸세요. Python 환경을 활성화한 뒤 실행합니다.
 
 ```bash
 cd ~/calculation/PSPI
 PI="$HOME/python/PI-Polar/main.py"
 W=work_standard
-ls -l "$PI" input.xlsx
+ls -l "$PI" input.csv
 command -v xtb
 python "$PI" --version
 ```
@@ -26,7 +26,7 @@ python "$PI" --version
 아래는 CPU를 할당받은 계산 노드에서 실행하는 예시입니다. 로그인 노드에서 SLURM으로 전처리를 제출하려면 3쪽을 사용하세요. 같은 작업을 두 번 실행할 필요는 없습니다.
 
 ```bash
-python "$PI" prepare --input input.xlsx --mode standard --work "$W"
+python "$PI" prepare --input input.csv --mode standard --work "$W"
 grep '"mode"' "$W/settings.json"
 python "$PI" submit --work "$W" --limit 1
 ```
@@ -43,12 +43,12 @@ python "$PI" analyze --work "$W"
 
 ### 찾아보기
 
-2쪽 설치·Excel　/　3쪽 SLURM 전처리　/　4쪽 명령 13개　/　5쪽 전체 옵션  
+2쪽 설치·CSV/Excel　/　3쪽 SLURM 전처리　/　4쪽 명령 13개　/　5쪽 전체 옵션  
 6쪽 conformer 설정　/　7쪽 Gaussian·서버 설정　/　8쪽 제출·재시도　/　9쪽 분석·오류
 
 ---
 
-## 02　설치 위치와 Excel 입력
+## 02　설치 위치와 CSV/Excel 입력
 
 ### 프로그램과 작업 폴더 분리
 
@@ -57,7 +57,7 @@ python "$PI" analyze --work "$W"
 | 실행 파일 | `~/python/PI-Polar/main.py` |
 | 기본 설정 | 설치 폴더의 `config.yaml` |
 | SLURM 서식 | 설치 폴더의 `templates/g16.slurm` |
-| 기본 입력 | 명령을 실행한 폴더의 `Input.xlsx` |
+| 기본 입력 | Input.xlsx, input.xlsx, Input.csv, input.csv 중 하나. 여러 개면 --input 지정 |
 | 기본 결과 | 명령을 실행한 폴더의 `work/` |
 | 사용자 경로 | `--input`, `--work`, `--config`에 절대 경로 또는 실행 위치 기준 상대 경로 지정 |
 
@@ -72,13 +72,13 @@ command -v crest
 
 standard에는 xTB 실행 파일, accurate에는 xTB와 CREST 실행 파일이 필요합니다. 서버 모듈이나 설치된 conda 환경을 활성화하세요. 실행 파일의 위치를 알면 6쪽 설정에서 절대 경로를 지정해도 됩니다. 계산 노드에서도 같은 환경에 접근할 수 있어야 합니다.
 
-### Excel 작성 규칙
+### CSV 및 Excel 작성 규칙
 
 ```bash
-python "$PI" init --input input.xlsx
+python "$PI" init --input input.csv
 ```
 
-기존 파일이 있으면 init을 건너뜁니다. 새 양식의 예시 행을 실제 값으로 교체하세요. Input 시트가 있으면 그 시트, 없으면 첫 시트를 읽습니다. 첫 행의 열 이름은 아래 표를 권장합니다.
+CSV는 UTF-8, UTF-8 BOM, CP949를 지원합니다. 쉼표가 있는 값은 큰따옴표로 감쌉니다. 기존 파일은 init을 생략합니다. 새 양식의 예시 행을 실제 값으로 교체하세요. Excel은 Input 시트가 있으면 그 시트, 없으면 첫 시트를 읽습니다. 첫 행의 열 이름은 아래 표를 권장합니다.
 
 | Diamine | Dianhydride | PI_SMILES |
 |---|---|---|
@@ -121,13 +121,13 @@ export OMP_NUM_THREADS="$SLURM_CPUS_PER_TASK"
 export OPENBLAS_NUM_THREADS=1
 command -v xtb
 python -u "$HOME/python/PI-Polar/main.py" prepare \
-  --input input.xlsx --mode standard --work work_standard
+  --mode standard --work work_standard "$@"
 ```
 
 ### 2　제출과 확인
 
 ```bash
-sbatch prepare_standard.slurm
+sbatch prepare_standard.slurm --input input.csv
 squeue -u "$USER"
 ls -lt prepare_*.out prepare_*.err
 ```
@@ -155,7 +155,7 @@ python "$PI" submit --work "$W" --id PI00001 --n 1 --limit 1
 
 | 명령 | 하는 일 | 사용 시점과 주의점 |
 |---|---|---|
-| `init` | 예시 Excel 생성 | 기존 파일을 덮어쓰지 않음 |
+| `init` | CSV·Excel 양식 생성 | 기존 파일을 덮어쓰지 않음 |
 | `validate` | 입력 등록, n=1·2 생성, 연결점 검증 | 구조도와 제외 행 확인. 최초 설정 저장 |
 | `build` | validate와 동일 | 아직 3D conformer 탐색은 진행하지 않음 |
 | `optimize` | 등록 구조에서 conformer 생성·최적화·선별 | selected.json, SDF, XYZ 저장 |
@@ -172,15 +172,15 @@ python "$PI" submit --work "$W" --id PI00001 --n 1 --limit 1
 ### 전처리를 한 단계씩 확인하는 방법
 
 ```bash
-python "$PI" validate --input input.xlsx --mode standard --work "$W"
+python "$PI" validate --input input.csv --mode standard --work "$W"
 python "$PI" optimize --work "$W" --id PI00001 --n 2
 python "$PI" generate --work "$W" --id PI00001 --n 2
 python "$PI" resume --work "$W"
 ```
 
-첫 줄은 전체 Excel을 등록합니다. 가운데 두 줄은 PI00001의 이량체만 처리합니다. 마지막 줄은 미완료 모델을 모두 처리하므로 한 구조만 시험할 때는 생략하세요.
+첫 줄은 전체 입력을 등록합니다. 가운데 두 줄은 PI00001의 이량체만 처리합니다. 마지막 줄은 미완료 모델을 모두 처리하므로 한 구조만 시험할 때는 생략하세요.
 
-> **목록 교체 주의**　validate, build, prepare, run은 Excel을 다시 등록합니다. 새 목록에서 빠진 항목은 다음 제출과 요약에서 제외됩니다. 기존 목록을 그대로 이어갈 때는 resume을 사용하세요.
+> **목록 교체 주의**　validate, build, prepare, run은 입력을 다시 등록합니다. 새 목록에서 빠진 항목은 다음 제출과 요약에서 제외됩니다. 기존 목록을 그대로 이어갈 때는 resume을 사용하세요.
 
 ---
 
@@ -206,7 +206,7 @@ python "$PI" resume --work "$W"
 
 | 옵션 | 입력값과 해석 |
 |---|---|
-| `--input` | 기본 Input.xlsx. 소문자 파일은 --input input.xlsx 사용 |
+| `--input` | 입력 파일 자동 탐색. init 기본값은 Input.xlsx |
 | `--work` | 기본 work. 프로젝트 DB와 결과를 함께 관리하는 폴더 |
 | `--config` | 완전한 YAML 설정 파일 경로. 생략하면 설치 폴더의 config.yaml |
 | `--mode` | fast, standard, accurate 중 하나. YAML의 mode보다 우선 |
@@ -289,7 +289,7 @@ vi custom.yaml
 동봉한 `standard.yaml`은 배포 기본값에서 mode만 standard로 바꿨습니다. 입력 파일과 같은 폴더에 두고 다음처럼 사용합니다. 새 폴더를 지정했으므로 기존 work_standard 결과는 유지됩니다.
 
 ```bash
-python "$PI" prepare --input input.xlsx --config standard.yaml --work trial01
+python "$PI" prepare --input input.csv --config standard.yaml --work trial01
 python "$PI" status --work trial01
 ```
 
@@ -332,7 +332,7 @@ watch는 남은 전체 작업을 제출합니다. 제출 상한은 max_active를
 ### 전처리부터 자동화할 때
 
 ```bash
-python "$PI" run --input input.xlsx --mode standard --work batch02 \
+python "$PI" run --input input.csv --mode standard --work batch02 \
   --execute --watch --interval 300
 ```
 
@@ -386,5 +386,5 @@ python "$PI" analyze --work "$W"
 
 최종 Polar 단계 Alpha(0;0)의 iso 첫 열이 원자단위 분극률입니다. dipole orientation을 우선하며 실제 좌표계를 orientation 열에 기록합니다. 음수 모드 개수와 최저 진동수도 확인하세요. analyze 실행 시 보고서가 갱신되므로 직접 편집한 결과는 다른 이름으로 보관합니다.
 
-**기준 버전**　jinstone2001-stack/polyimide · feature/pi-polar-1.0 · 1c5d999  
+**기준 버전**　jinstone2001-stack/polyimide · feature/pi-polar-1.0 · CSV 지원판  
 [사용 조건 및 출처 표시](https://github.com/jinstone2001-stack/polyimide/blob/feature/pi-polar-1.0/LICENSE)

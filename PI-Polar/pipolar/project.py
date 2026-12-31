@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import io
 import json
 import os
 import platform
@@ -40,10 +41,35 @@ def write_json(path, data):
     tmp.replace(path)
 
 
+DEFAULT_INPUTS = ("Input.xlsx", "input.xlsx", "Input.csv", "input.csv")
+
+
+def resolve_input(path):
+    if path is None:
+        found = [Path(name) for name in DEFAULT_INPUTS if Path(name).is_file()]
+        if not found:
+            raise ValueError("입력 파일 없음. init 또는 --input 파일명.csv / 파일명.xlsx 사용")
+        if len(found) > 1:
+            raise ValueError(f"입력 파일이 여러 개입니다. --input으로 선택하세요. {found}")
+        path = found[0]
+    if not path.is_file():
+        raise ValueError(f"{path} 파일 없음. 현재 위치와 파일명을 확인하세요.")
+    if path.suffix.lower() not in (".xlsx", ".csv"):
+        raise ValueError("지원하는 입력 형식은 .xlsx와 .csv입니다.")
+    return path
+
+
 def initialize(path):
     if path.exists():
         raise ValueError(f"{path} 파일이 이미 있습니다. 기존 파일을 보존합니다.")
     path.parent.mkdir(parents=True, exist_ok=True)
+    if path.suffix.lower() == ".csv":
+        with path.open("x", encoding="utf-8-sig", newline="") as stream:
+            csv.writer(stream).writerows([FIELDS, ["Example_DA", "Example_DAHD", EXAMPLE]])
+        print(f"입력 예시 생성 {path}")
+        return
+    if path.suffix.lower() != ".xlsx":
+        raise ValueError("init은 .xlsx 또는 .csv 경로를 사용하세요.")
     wb = Workbook()
     ws = wb.active
     ws.title = "Input"
@@ -69,6 +95,58 @@ def initialize(path):
     print(f"입력 예시 생성 {path}")
 
 
+def input_columns(head):
+    def norm(x):
+        return re.sub(r"[\s_\-()]", "", str(x or "")).casefold()
+
+    headers = [norm(c) for c in head]
+    columns = []
+    for field, aliases in zip(
+        FIELDS,
+        [
+            ("diamine", "diaminename", "diamine이름", "디아민"),
+            ("dianhydride", "dianhydridename", "dianhydride이름", "이무수물"),
+            ("pismiles", "polyimidesmiles", "smiles", "단량체smiles", "monomersmiles"),
+        ],
+    ):
+        found = [i for i, t in enumerate(headers) if t in aliases]
+        if len(found) != 1:
+            raise ValueError(f"첫 행에 {field} 열 하나가 필요합니다. 권장 헤더 {FIELDS}")
+        columns.append(found[0])
+    return columns
+
+
+def read_csv(path):
+    raw = path.read_bytes()
+    try:
+        contents = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        try:
+            contents = raw.decode("cp949")
+        except UnicodeDecodeError as exc:
+            raise ValueError("CSV 인코딩을 UTF-8 또는 CP949로 저장하세요.") from exc
+    if "\x00" in contents:
+        raise ValueError("CSV에서 NUL 문자 발견. UTF-8로 저장하세요.")
+    reader = csv.reader(io.StringIO(contents, newline=""), strict=True)
+    try:
+        head = next(reader, [])
+        columns = input_columns(head)
+        for row in reader:
+            if not any(v.strip() for v in row):
+                continue
+            vals = [row[i].strip() if i < len(row) else "" for i in columns]
+            reason = ""
+            if len(row) != len(head):
+                reason = "CSV 열 수 불일치. 쉼표가 포함된 필드는 큰따옴표로 감싸세요."
+            elif not all(vals):
+                reason = "빈 셀 확인"
+            elif any(v.startswith("=") for v in vals):
+                reason = "수식 대신 문자열을 입력하세요."
+            yield reader.line_num, *vals, reason
+    except csv.Error as exc:
+        raise ValueError(f"CSV {reader.line_num}행 형식 오류: {exc}") from exc
+
+
 def read_excel(path):
     if not path.is_file():
         raise ValueError(f"{path} 없음. python main.py init 또는 --input 파일명.xlsx")
@@ -78,23 +156,7 @@ def read_excel(path):
         it = ws.iter_rows()
         head = next(it, ())
 
-        def norm(x):
-            return re.sub(r"[\s_\-()]", "", str(x or "")).casefold()
-
-        headers = [norm(c.value) for c in head]
-        columns = []
-        for field, aliases in zip(
-            FIELDS,
-            [
-                ("diamine", "diaminename", "diamine이름", "디아민"),
-                ("dianhydride", "dianhydridename", "dianhydride이름", "이무수물"),
-                ("pismiles", "polyimidesmiles", "smiles", "단량체smiles", "monomersmiles"),
-            ],
-        ):
-            found = [i for i, t in enumerate(headers) if t in aliases]
-            if len(found) != 1:
-                raise ValueError(f"첫 행에 {field} 열 하나가 필요합니다. 권장 헤더 {FIELDS}")
-            columns.append(found[0])
+        columns = input_columns([c.value for c in head])
         for num, row in enumerate(it, 2):
             cells = [row[i] if i < len(row) else None for i in columns]
             vals = [
@@ -243,12 +305,13 @@ class Project:
         with (self.root / "pipeline.log").open("a", encoding="utf8") as f:
             f.write(datetime.now().isoformat(timespec="seconds") + " " + str(msg) + "\n")
 
-    def register(self, xlsx):
+    def register(self, path):
         if self.which or self.n:
             raise ValueError(
                 "입력 등록은 전체 단위로 합니다. validate 후 resume --id 또는 --n 사용"
             )
-        rows = list(read_excel(Path(xlsx)))
+        reader = read_csv if path.suffix.lower() == ".csv" else read_excel
+        rows = list(reader(path))
         if not rows:
             raise ValueError("입력 행이 없습니다.")
         dup = defaultdict(set)
@@ -300,7 +363,7 @@ class Project:
             writer.writerow(["Excel_row", *FIELDS, "issue"])
             writer.writerows([[protect_csv(c) for c in r] for r in issues])
         self.say(
-            f"Excel {len(rows)}행 | 등록 {len(valid)} | 제외 {len(issues)} | {self.root}/invalid_rows.csv"
+            f"{path} {len(rows)}행 | 등록 {len(valid)} | 제외 {len(issues)} | {self.root}/invalid_rows.csv"
         )
         return len(issues)
 

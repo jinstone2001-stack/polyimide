@@ -46,7 +46,20 @@ python main.py analyze --work examples/ready
 
 첫 작업의 `opt_g16.log`에서 마지막 Polar 단계의 `iso` 첫 열과 결과 파일 `Monomer` 시트의 `iso_au`를 대조하세요. 검증한 후 전체 조합으로 확대하는 것을 권장합니다.
 
-## 2. 내 Excel로 시작하기
+## 2. CSV 또는 Excel로 시작하기
+
+[CSV 예시](examples/input.csv)에서 두 번째 행을 교체하세요. CSV는 UTF-8, UTF-8 BOM, CP949를 지원하며 쉼표가 들어가는 이름은 큰따옴표로 감쌉니다. 결과는 기존과 같이 Excel로 저장됩니다.
+
+```bash
+# 새 CSV 양식이 필요할 때만 실행
+python main.py init --input input.csv
+# 기존 CSV로 standard 전처리
+python main.py prepare --input input.csv --mode standard --work work_standard
+```
+
+validate, build, prepare, run에서 --input을 생략하면 현재 폴더의 Input.xlsx, input.xlsx, Input.csv, input.csv 중 하나를 찾습니다. 여러 파일이 있으면 --input으로 지정하세요. init을 옵션 없이 실행하면 Input.xlsx를 만듭니다.
+
+### Excel 예시
 
 기존 파일을 사용할 경우 `init`은 건너뛸 수 있습니다. 입력 파일은 첫 시트 또는 `Input` 시트의 1행에 헤더, 2행부터 조합 한 개씩 입력합니다. 열 순서는 자유입니다. 수식 셀은 문자열 값으로 변환해 주세요.
 
@@ -214,7 +227,7 @@ python main.py parse /path/to/opt_g16.log
 - `pipolar/chemistry.py`에서 연결점, 원자 수, 결합, 구조도 및 거리 검사를 담당합니다.
 - `pipolar/conformers.py`에서 ETKDGv3, 힘장, 외부 프로그램 및 후보 선별을 처리합니다.
 - `pipolar/gaussian.py`에서 Gaussian 입력과 단계별 로그를 처리합니다.
-- `pipolar/project.py`, `pipolar/scheduler.py`에서 Excel 입력, 상태 DB와 SLURM을 관리합니다.
+- `pipolar/project.py`, `pipolar/scheduler.py`에서 Excel/CSV 입력, 상태 DB와 SLURM을 관리합니다.
 - `pipolar/report.py`에서 최종 보고서를 만듭니다. `pipolar/cli.py`에 명령행 설정이 있습니다.
 
 실제 RDKit으로 예시 n=1·2를 생성했습니다. 테스트의 Gaussian 로그는 사용자가 제공한 형식에 맞춘 합성 데이터입니다. SLURM, G16 실행 스크립트, xTB와 CREST 연동은 모의 실행 파일로 검증했습니다. 실제 서버의 프로그램 버전과 로그로 첫 작업을 확인하세요.

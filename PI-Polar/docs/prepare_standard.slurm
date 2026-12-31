@@ -14,4 +14,4 @@ export OMP_NUM_THREADS="$SLURM_CPUS_PER_TASK"
 export OPENBLAS_NUM_THREADS=1
 command -v xtb
 python -u "$HOME/python/PI-Polar/main.py" prepare \
-  --input input.xlsx --mode standard --work work_standard
+  --mode standard --work work_standard "$@"
