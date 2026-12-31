@@ -108,7 +108,7 @@ def refresh(p, all_logs=False):
         if log.is_file():
             key = (j["uid"], j["n"])
             if key not in refs:
-                refs[key] = Chem.AddHs(build(j["smi"], j["n"]).mol)
+                refs[key] = Chem.AddHs(build(j["smi"], j["n"], p.cfg["capping"]).mol)
             try:
                 out = parse_log(
                     log,

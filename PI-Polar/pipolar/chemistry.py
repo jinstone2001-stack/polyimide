@@ -20,8 +20,11 @@ SINGLE = Chem.BondType.SINGLE
 @dataclass
 class Chain:
     mol: Chem.Mol
-    end_ch3: int
-    end_nh: int
+    capping: str
+    ar: int
+    nitrogen: int
+    left: int | None
+    right: int | None
     links: list[tuple[int, int]]
 
     @property
@@ -38,8 +41,13 @@ class Chain:
             "smiles": self.smiles,
             "atoms": Chem.AddHs(self.mol).GetNumAtoms(),
             "mass": desc.CalcExactMolWt(self.mol),
-            "ch3": self.end_ch3 + 1,
-            "nh": self.end_nh + 1,
+            "capping": self.capping,
+            "terminal_ar": self.ar + 1,
+            "terminal_n": self.nitrogen + 1,
+            "left_cap_atom": None if self.left is None else self.left + 1,
+            "right_cap_atom": None if self.right is None else self.right + 1,
+            "ch3": self.left + 1 if self.capping in ("original", "CH3") else None,
+            "nh": self.nitrogen + 1 if self.right is None else None,
             "ar_n": [[a + 1, b + 1] for a, b in self.links],
         }
 
@@ -96,8 +104,27 @@ def read_unit(smiles):
     return m, me, heads[me], nh
 
 
-def build(smiles: str, n: int) -> Chain:
-    """Keep the outer caps. Each internal link consumes exactly CH3 and H."""
+# Net elemental changes relative to the original outer Ar-CH3 and N-H.
+CAP_DELTA = {"original": (0, 0), "H": (-1, -2), "CH3": (1, 2), "C6H5": (11, 6)}
+
+
+def normalize_cap(value):
+    for name in CAP_DELTA:
+        if isinstance(value, str) and value.strip().upper() == name.upper():
+            return name
+    raise ValueError("capping은 original, H, CH3, C6H5 중 하나여야 합니다.")
+
+
+def attach(rw, anchor, fragment):
+    idx = rw.GetNumAtoms()
+    rw.InsertMol(Chem.MolFromSmiles(fragment))
+    rw.AddBond(anchor, idx, SINGLE)
+    return idx
+
+
+def build(smiles: str, n: int, capping: str = "original") -> Chain:
+    """Couple head to tail before changing the two free ends."""
+    capping = normalize_cap(capping)
     if n < 1:
         raise ValueError("n >= 1")
     unit, me, ar, nh = read_unit(smiles)
@@ -117,27 +144,51 @@ def build(smiles: str, n: int) -> Chain:
         rw.AddBond(tail, head, SINGLE)
         cuts.append((i + 1) * k + me)
         joins.append((head, tail))
+    # Use the same index remapping for external and internal methyl deletions.
+    if capping in ("H", "C6H5"):
+        cuts.append(me)
     for idx in sorted(cuts, reverse=True):
         rw.RemoveAtom(idx)
 
     def new_index(old):
         return old - sum(c < old for c in cuts)
 
+    a_end, n_end = new_index(ar), new_index((n - 1) * k + nh)
+    left = None if me in cuts else new_index(me)
+    right = None
+    if capping == "H":
+        # Explicit H also handles bracketed aromatic carbons with no implicit H.
+        rw.GetAtomWithIdx(a_end).SetNumExplicitHs(1)
+    if capping in ("CH3", "C6H5"):
+        nitrogen = rw.GetAtomWithIdx(n_end)
+        nitrogen.SetNumExplicitHs(0)
+        nitrogen.SetNoImplicit(True)
+        if capping == "C6H5":
+            left = attach(rw, a_end, "c1ccccc1")
+        right = attach(rw, n_end, "C" if capping == "CH3" else "c1ccccc1")
+
     mol = rw.GetMol()
     Chem.SanitizeMol(mol)
     Chem.AssignStereochemistry(mol, cleanIt=True, force=True)
     joins = [(new_index(a), new_index(b)) for a, b in joins]
-    result = Chain(mol, me, new_index((n - 1) * k + nh), joins)
+    result = Chain(mol, capping, a_end, n_end, left, right, joins)
     count = lambda x: Counter(a.GetAtomicNum() for a in Chem.AddHs(x).GetAtoms())
     expected = Counter({z: c * n for z, c in count(unit).items()})
     expected.subtract({6: n - 1, 1: 4 * (n - 1)})
+    dc, dh = CAP_DELTA[capping]
+    expected.update({6: dc, 1: dh})
     if len(Chem.GetMolFrags(mol)) != 1 or count(mol) != expected:
-        raise ValueError("연결 후 원자수 불일치. n × monomer − (n−1) × CH4")
-    if (
-        mol.GetAtomWithIdx(me).GetTotalNumHs() != 3
-        or mol.GetAtomWithIdx(result.end_nh).GetTotalNumHs() != 1
-    ):
-        raise ValueError("바깥쪽 CH3/NH 말단이 바뀌었습니다.")
+        raise ValueError(f"{capping} 말단 처리 후 원자 수 불일치")
+    for anchor, cap in ((a_end, left), (n_end, right)):
+        if mol.GetAtomWithIdx(anchor).GetTotalNumHs() != int(cap is None):
+            raise ValueError("말단 수소 수 불일치")
+        if cap is not None:
+            carbon = mol.GetAtomWithIdx(cap)
+            if (carbon.GetAtomicNum() != 6
+                    or mol.GetBondBetweenAtoms(anchor, cap).GetBondType() != SINGLE
+                    or carbon.GetTotalNumHs() != (0 if capping == "C6H5" else 3)
+                    or carbon.GetIsAromatic() != (capping == "C6H5")):
+                raise ValueError("말단 결합 검증 실패")
     for a, b in joins:
         if not (
             mol.GetAtomWithIdx(a).GetIsAromatic()
@@ -157,7 +208,8 @@ def draw(chain: Chain, dest: Path):
     opt.padding = 0.09
     opt.minFontSize = 12
     opt.maxFontSize = 23
-    ac = {chain.end_ch3: (0.46, 0.87, 0.79), chain.end_nh: (0.46, 0.87, 0.79)}
+    ac = {i: (0.46, 0.87, 0.79) for i in (chain.ar, chain.nitrogen, chain.left, chain.right)
+          if i is not None}
     bc = {}
     for a, b in chain.links:
         ac[a] = ac[b] = (1.0, 0.73, 0.38)
@@ -168,7 +220,7 @@ def draw(chain: Chain, dest: Path):
         highlightBonds=list(bc),
         highlightAtomColors=ac,
         highlightBondColors=bc,
-        legend=chain.formula,
+        legend=f"{chain.formula}   |   {chain.capping}",
     )
     drawer.FinishDrawing()
     dest.write_text(drawer.GetDrawingText(), encoding="utf-8")

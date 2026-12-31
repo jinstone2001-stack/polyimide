@@ -3,7 +3,7 @@
 %Chk=polyimide.chk
 #p B3LYP/6-31G(d) Opt Freq
 
-C57H32N4O10 | PI00001 n=2 c001 | Opt Freq | B3LYP/6-31G(d)
+C57H32N4O10 | PI00001 n=2 c001 | Opt Freq | B3LYP/6-31G(d) | cap=original
 
 0 1
 C      18.0342177714    -3.2377870427     2.0728805646

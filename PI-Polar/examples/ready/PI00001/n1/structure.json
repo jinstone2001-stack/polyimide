@@ -3,6 +3,11 @@
   "smiles": "Cc1ccc(Oc2ccc(N3C(=O)c4ccc(-c5ccc6c(c5)C(=O)NC6=O)cc4C3=O)cc2)cc1",
   "atoms": 54,
   "mass": 474.121571676,
+  "capping": "original",
+  "terminal_ar": 2,
+  "terminal_n": 34,
+  "left_cap_atom": 1,
+  "right_cap_atom": null,
   "ch3": 1,
   "nh": 34,
   "ar_n": []

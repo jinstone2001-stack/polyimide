@@ -16,7 +16,8 @@
       "shortlisted": true,
       "selected": "c001",
       "conf": "c001",
-      "delta_kcal": 0.0
+      "delta_kcal": 0.0,
+      "capping": "original"
     },
     {
       "source": "ff0041",
@@ -27,7 +28,8 @@
       "shortlisted": true,
       "selected": "c002",
       "conf": "c002",
-      "delta_kcal": 1.0703296027259057e-08
+      "delta_kcal": 1.0703296027259057e-08,
+      "capping": "original"
     },
     {
       "source": "ff0004",
@@ -38,7 +40,9 @@
       "shortlisted": true,
       "selected": "c003",
       "conf": "c003",
-      "delta_kcal": 0.0013816055650011094
+      "delta_kcal": 0.0013816055650011094,
+      "capping": "original"
     }
-  ]
+  ],
+  "capping": "original"
 }

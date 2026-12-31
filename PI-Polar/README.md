@@ -1,8 +1,51 @@
-# PI-Polar 1.0
+# PI-Polar 1.1
 
-**서버 사용 설명서**　[GitHub에서 읽기](docs/PI-Polar_1.0_Guide_KO.md) · [PDF 9쪽](docs/PI-Polar_1.0_Guide_KO.pdf) · [Standard 설정](docs/standard.yaml) · [전처리 SLURM](docs/prepare_standard.slurm)
+**서버 사용 설명서**　[GitHub에서 읽기](docs/PI-Polar_1.1_Guide_KO.md) · [PDF 10쪽](docs/PI-Polar_1.1_Guide_KO.pdf) · [Standard 설정](docs/standard.yaml) · [전처리 SLURM](docs/prepare_standard.slurm)
 
 폴리이미드 반복단위의 SMILES에서 n=1·2 모델을 만들고, 각 모델에서 선별한 구조를 Gaussian 16으로 계산한 뒤 정적 분극률 α(0;0)을 정리하는 Linux용 Python 프로그램입니다. 사용자 예시의 **말단 Ar–CH₃와 imide N–H**를 기준으로 작성했습니다. 입력 SMILES는 이미 고리화된 중성 분자입니다.
+
+## 말단기 설정과 검증
+
+**입력 SMILES는 기존 그대로 사용합니다.** 프로그램이 원래의 방향족 CH₃ 및 imide NH를 식별하고, n=2의 내부 Ar–N 단일 결합을 만든 후 양쪽 바깥 말단만 변경합니다. 입력 단계에서 직접 N–CH₃로 바꾸면 imide NH를 인식할 수 없습니다.
+
+| capping | 방향족 쪽 | imide 쪽 | 예제 n=1 | 예제 n=2 |
+|---|---|---|---|---|
+| original | Ar–CH₃ | N–H | C29H18N2O5 | C57H32N4O10 |
+| H | Ar–H | N–H | C28H16N2O5 | C56H30N4O10 |
+| CH3 | Ar–CH₃ | N–CH₃ | C30H20N2O5 | C58H34N4O10 |
+| C6H5 | Ar–C₆H₅ | N–C₆H₅ | C40H24N2O5 | C68H38N4O10 |
+
+### 방법 A　기본 파일에서 선택
+
+설치 폴더 config.yaml의 최상위 키를 다음처럼 변경하세요. 다른 키는 유지합니다. capping을 생략한 기존 설정 파일의 기본값은 original입니다. mode는 탐색 방법을 독립적으로 지정합니다.
+
+```yaml
+mode: standard
+capping: CH3
+```
+
+### 방법 B　제공된 CH₃ 설정으로 별도 프로젝트 만들기
+
+```bash
+APP="$HOME/python/PI-Polar"
+CFG="$APP/docs/standard_CH3.yaml"
+python "$APP/main.py" validate --input input.csv --config "$CFG" --work work_CH3
+sbatch "$APP/docs/prepare_standard.slurm" --input input.csv \
+  --config "$CFG" --work work_CH3
+```
+
+전처리가 종료되면 아래 두 명령으로 상태와 제출 대상을 확인하세요. 실제 제출에는 --execute를 추가합니다. xTB는 계산 노드의 PATH에서 실행 가능해야 합니다.
+
+```bash
+python "$APP/main.py" status --work work_CH3
+python "$APP/main.py" submit --work work_CH3 --limit 1
+```
+
+### 결과 확인
+
+- 각 모델의 structure.svg에서 청록색 말단과 주황색 내부 결합을 확인하세요. structure.json과 Gaussian 입력 제목에도 설정이 표시됩니다.
+- 결과 Excel의 Summary, Monomer, Dimer, Structures에서 capping 열을 확인하세요. terminal_ar와 terminal_n은 말단의 방향족 탄소와 imide 질소 번호입니다.
+- 말단기마다 새 --work를 지정합니다. 기존 1.0 프로젝트 전처리는 1.0에서 이어가세요. examples/ready는 original 설정의 예시입니다.
 
 ## 1. 설치 및 첫 실행
 
@@ -118,9 +161,9 @@ python main.py run --input Input.xlsx --work batch_01 --mode fast --execute --wa
 
 ## 3. 결합 규칙 및 입력 오류
 
-- n=1은 원래 SMILES의 Ar–CH₃, imide N–H를 유지합니다. 3D 생성 전 전체 수소를 명시적으로 추가합니다.
-- n=2는 첫 단위의 imide N에서 H 하나를 제거하고 두 번째 단위의 연결용 CH₃ 탄소를 제거합니다. 그 메틸이 붙었던 방향족 탄소와 첫 단위의 N 사이에 단일 결합을 만듭니다. 바깥쪽 CH₃와 NH는 남습니다.
-- 원자 수 계산에서 이량체는 단량체 2개에서 C 1개, H 4개를 뺀 조성입니다. 이는 모델에서 제거한 말단 원자 수를 나타냅니다.
+- original의 n=1은 원래 SMILES의 Ar–CH₃, imide N–H를 유지합니다. 3D 생성 전 전체 수소를 명시적으로 추가합니다.
+- n=2는 첫 단위의 imide N에서 H 하나를 제거하고 두 번째 단위의 연결용 CH₃ 탄소를 제거합니다. 그 메틸이 붙었던 방향족 탄소와 첫 단위의 N 사이에 단일 결합을 만듭니다. 이후 capping에 따라 바깥쪽 말단을 처리합니다.
+- original의 원자 수 계산에서 이량체는 단량체 2개에서 C 1개, H 4개를 뺀 조성입니다. 이는 모델에서 제거한 말단 원자 수를 나타냅니다.
 - 선택 기준은 방향족 탄소에 단일 결합된 CH₃와 두 고리 카르보닐 사이의 중성 imide N–H입니다. 후보가 하나씩이면 SMILES의 작성 순서와 관계없이 인식합니다.
 - 치환기가 많아 후보가 여럿인 경우, 실제 연결용 methyl 탄소만 `[CH3:1]`, imide N만 `[NH:2]`로 표시합니다. 다른 치환기의 메틸은 그대로 둡니다. 두 더미 원자를 사용할 때는 방향족 C에 `[*:1]`, imide N에 `[*:2]`를 붙입니다. 더미를 자동으로 CH₃와 H로 변환합니다.
 - 후보가 불명확한 행, 원자가 오류, 다중 성분, 비중성 분자, 라디칼, 중복 항목을 `invalid_rows.csv`와 `Errors` 시트에 남깁니다. 같은 이름 쌍에 다른 SMILES가 있는 경우 두 행 모두 확인 대상으로 남깁니다. 구조가 동일한 별칭은 최초 행을 사용합니다.

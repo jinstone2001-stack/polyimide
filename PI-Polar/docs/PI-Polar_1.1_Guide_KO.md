@@ -1,6 +1,6 @@
-# PI-Polar 1.0 사용 설명서
+# PI-Polar 1.1 사용 설명서
 
-**Linux · SLURM g2 · Gaussian 16**　 |　 [배포 코드](https://github.com/jinstone2001-stack/polyimide/tree/feature/pi-polar-1.0/PI-Polar)
+**Linux · SLURM g2 · Gaussian 16**　 |　 [배포 코드](https://github.com/jinstone2001-stack/polyimide/tree/feature/pi-polar-1.1/PI-Polar)
 
 ## 01　fast에서 standard로 전환
 
@@ -44,7 +44,7 @@ python "$PI" analyze --work "$W"
 ### 찾아보기
 
 2쪽 설치·CSV/Excel　/　3쪽 SLURM 전처리　/　4쪽 명령 13개　/　5쪽 전체 옵션  
-6쪽 conformer 설정　/　7쪽 Gaussian·서버 설정　/　8쪽 제출·재시도　/　9쪽 분석·오류
+6쪽 conformer 설정　/　7쪽 Gaussian·서버 설정　/　8쪽 제출·재시도　/　9쪽 분석·오류　/　10쪽 말단기 설정
 
 ---
 
@@ -88,7 +88,7 @@ CSV는 UTF-8, UTF-8 BOM, CP949를 지원합니다. 쉼표가 있는 값은 큰�
 
 ### 연결점이 여러 개일 때
 
-n=1은 Ar–CH₃와 imide NH를 보존합니다. n=2는 접합부의 CH₃와 상대편 NH의 H를 제거하고 방향족 탄소와 N을 직접 연결합니다. 후보가 여럿이면 결합에 쓸 탄소만 `[CH3:1]`, 질소만 `[NH:2]`로 표시합니다. 아래는 연결점을 지정한 예입니다.
+original의 n=1은 Ar–CH₃와 imide NH를 보존합니다. n=2는 접합부의 CH₃와 상대편 NH의 H를 제거하고 방향족 탄소와 N을 직접 연결합니다. 후보가 여럿이면 결합에 쓸 탄소만 `[CH3:1]`, 질소만 `[NH:2]`로 표시합니다. 아래는 연결점을 지정한 예입니다.
 
 ```text
 [CH3:1]c1ccc(cc1)Oc2ccc(cc2)N3C(=O)c4c(C3=O)ccc(c4)-c5cc6c(cc5)C(=O)[NH:2]C6=O
@@ -219,7 +219,7 @@ python "$PI" resume --work "$W"
 | `--create` | retry에서 새 시도 폴더와 입력 생성 |
 | `--all` · `--failed` | 각각 run의 전체 처리와 retry의 실패 대상 지정. 둘 다 기본 동작과 동일 |
 
-`--threads`, `--keep`, `--seed`, `--partition`은 v1.0 명령행 옵션에 없습니다. 6~7쪽의 YAML 설정에서 변경합니다.
+`--threads`, `--keep`, `--seed`, `--partition`은 v1.1 명령행 옵션에 없습니다. 6~7쪽의 YAML 설정에서 변경합니다.
 
 
 ---
@@ -299,7 +299,7 @@ python "$PI" status --work trial01
 
 - 표의 점은 YAML의 들여쓰기 관계입니다. 예를 들어 gaussian 아래의 mem을 바꾸세요. 파일 최상단에 gaussian.mem이라는 새 키를 추가하면 적용되지 않습니다.
 - 전처리 CPU는 threads와 전처리 배치의 --cpus-per-task를 함께 맞춥니다. Gaussian CPU는 gaussian 아래의 nproc으로 따로 지정합니다.
-- method 값은 공백이나 # 없이 방법/기저 한 덩어리로 씁니다. v1.0에서 전하·다중도는 0 1, Opt Freq와 Polar 경로, SCF=Tight, Int=UltraFine은 고정입니다.
+- method 값은 공백이나 # 없이 방법/기저 한 덩어리로 씁니다. v1.1에서 전하·다중도는 0 1, Opt Freq와 Polar 경로, SCF=Tight, Int=UltraFine은 고정입니다.
 - 설정은 처음 등록할 때 project.db에 보관합니다. settings.json은 확인용 파일입니다. 기존 프로젝트의 설정을 바꾸려면 새 --work를 사용하세요. 새 YAML은 기본값과 자동 병합되지 않습니다.
 
 ---
@@ -386,5 +386,50 @@ python "$PI" analyze --work "$W"
 
 최종 Polar 단계 Alpha(0;0)의 iso 첫 열이 원자단위 분극률입니다. dipole orientation을 우선하며 실제 좌표계를 orientation 열에 기록합니다. 음수 모드 개수와 최저 진동수도 확인하세요. analyze 실행 시 보고서가 갱신되므로 직접 편집한 결과는 다른 이름으로 보관합니다.
 
-**기준 버전**　jinstone2001-stack/polyimide · feature/pi-polar-1.0 · CSV 지원판  
-[사용 조건 및 출처 표시](https://github.com/jinstone2001-stack/polyimide/blob/feature/pi-polar-1.0/LICENSE)
+**기준 버전**　jinstone2001-stack/polyimide · feature/pi-polar-1.1 · 말단기 선택 지원판  
+[사용 조건 및 출처 표시](https://github.com/jinstone2001-stack/polyimide/blob/feature/pi-polar-1.1/LICENSE)
+
+---
+
+## 10　말단기 설정과 검증
+
+**입력 SMILES는 기존 그대로 사용합니다.** 프로그램이 원래의 방향족 CH₃ 및 imide NH를 식별하고, n=2의 내부 Ar–N 단일 결합을 만든 후 양쪽 바깥 말단만 변경합니다. 입력 단계에서 직접 N–CH₃로 바꾸면 imide NH를 인식할 수 없습니다.
+
+| capping | 방향족 쪽 | imide 쪽 | 예제 n=1 | 예제 n=2 |
+|---|---|---|---|---|
+| original | Ar–CH₃ | N–H | C29H18N2O5 | C57H32N4O10 |
+| H | Ar–H | N–H | C28H16N2O5 | C56H30N4O10 |
+| CH3 | Ar–CH₃ | N–CH₃ | C30H20N2O5 | C58H34N4O10 |
+| C6H5 | Ar–C₆H₅ | N–C₆H₅ | C40H24N2O5 | C68H38N4O10 |
+
+### 방법 A　기본 파일에서 선택
+
+설치 폴더 config.yaml의 최상위 키를 다음처럼 변경하세요. 다른 키는 유지합니다. capping을 생략한 기존 설정 파일의 기본값은 original입니다. mode는 탐색 방법을 독립적으로 지정합니다.
+
+```yaml
+mode: standard
+capping: CH3
+```
+
+### 방법 B　제공된 CH₃ 설정으로 별도 프로젝트 만들기
+
+```bash
+APP="$HOME/python/PI-Polar"
+CFG="$APP/docs/standard_CH3.yaml"
+python "$APP/main.py" validate --input input.csv --config "$CFG" --work work_CH3
+sbatch "$APP/docs/prepare_standard.slurm" --input input.csv \
+  --config "$CFG" --work work_CH3
+```
+
+전처리가 종료되면 아래 두 명령으로 상태와 제출 대상을 확인하세요. 실제 제출에는 --execute를 추가합니다. xTB는 계산 노드의 PATH에서 실행 가능해야 합니다.
+
+```bash
+python "$APP/main.py" status --work work_CH3
+python "$APP/main.py" submit --work work_CH3 --limit 1
+```
+
+### 결과 확인
+
+- 각 모델의 structure.svg에서 청록색 말단과 주황색 내부 결합을 확인하세요. structure.json과 Gaussian 입력 제목에도 설정이 표시됩니다.
+- 결과 Excel의 Summary, Monomer, Dimer, Structures에서 capping 열을 확인하세요. terminal_ar와 terminal_n은 말단의 방향족 탄소와 imide 질소 번호입니다.
+- 말단기마다 새 --work를 지정합니다. 기존 1.0 프로젝트 전처리는 1.0에서 이어가세요. examples/ready는 original 설정의 예시입니다.

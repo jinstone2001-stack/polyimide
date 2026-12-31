@@ -22,7 +22,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from rdkit import Chem, rdBase
 
 from . import __version__
-from .chemistry import EXAMPLE, build, draw, geometry_issue
+from .chemistry import EXAMPLE, build, draw, geometry_issue, normalize_cap
 from .conformers import optimize, read_xyz
 from .gaussian import TEMPLATE, make_input, script
 
@@ -176,6 +176,7 @@ def read_excel(path):
 
 def read_cfg(path, mode=None):
     c = yaml.safe_load(Path(path).read_text(encoding="utf8"))
+    c["capping"] = normalize_cap(c.get("capping", "original"))
     if mode:
         c["mode"] = mode
     if c["mode"] not in ("fast", "standard", "accurate"):
@@ -249,6 +250,7 @@ class Project:
         if row:
             snap = json.loads(row[0])
             self.cfg = snap["config"]
+            self.cfg.setdefault("capping", "original")
             if opts.action in (
                 "validate",
                 "build",
@@ -327,7 +329,7 @@ class Project:
                     raise ValueError(reason)
                 if len(dup[da, dh]) > 1:
                     raise ValueError("같은 이름 조합에 서로 다른 SMILES. 이름을 구분하세요.")
-                chains = [build(smi, n) for n in (1, 2)]
+                chains = [build(smi, n, self.cfg["capping"]) for n in (1, 2)]
                 canonical = tuple(z.smiles for z in chains)
                 if canonical in seen:
                     raise ValueError(f"이미 등록한 {seen[canonical]}행과 구조 중복")
@@ -451,6 +453,8 @@ class Project:
     def make_jobs(self, row, folder, chain):
         uid, n = row["uid"], row["n"]
         data = json.loads((folder / "selected.json").read_text(encoding="utf8"))
+        if data.get("capping", "original") != chain.capping:
+            raise ValueError("선별 구조와 프로젝트 capping이 다릅니다.")
         g = self.cfg["gaussian"]
         for meta in data["selected"]:
             cf = meta["conf"]
@@ -458,6 +462,8 @@ class Project:
             if err := geometry_issue(m, m.GetConformer().GetPositions()):
                 raise ValueError(err)
             title = f"{chain.formula} | {uid_tag(uid)} n={n} {cf} | Opt Freq | {g['opt_method']}"
+            title += f" | cap={chain.capping}"
+            meta["capping"] = chain.capping
             self.add_attempt(uid, n, meta, make_input(m, title, g), script(g), 1)
         return len(data["selected"])
 
@@ -471,7 +477,7 @@ class Project:
                 self.say(f"{tag} 기존 입력 유지")
                 continue
             try:
-                chain = build(r["smi"], n)
+                chain = build(r["smi"], n, self.cfg["capping"])
                 if not (dest / "selected.json").exists():
                     if action == "generate":
                         raise ValueError("먼저 optimize 실행")

@@ -291,7 +291,7 @@ def optimize(chain, n, cfg, folder):
         for idx, (e, key, m) in enumerate(picked, 1):
             tag = f"c{idx:03d}"
             rows[key]["selected"] = tag
-            row = dict(rows[key], conf=tag, delta_kcal=e - picked[0][0])
+            row = dict(rows[key], conf=tag, capping=chain.capping, delta_kcal=e - picked[0][0])
             selected.append(row)
             m.SetProp("_Name", tag + " " + key)
             for field, val in row.items():
@@ -300,6 +300,7 @@ def optimize(chain, n, cfg, folder):
             (folder / f"{tag}.xyz").write_text(xyz_text(m, tag + " " + key))
     write_csv(folder, rows)
     summary = {
+        "capping": chain.capping,
         "requested": spec["samples"],
         "embedded": len(ids),
         "ff_valid": len(pool),

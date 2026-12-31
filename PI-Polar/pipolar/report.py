@@ -237,6 +237,8 @@ def snapshot(p):
                 formula=info["formula"],
                 atoms=info["atoms"],
                 exact_mass=info["mass"],
+                terminal_ar=info.get("terminal_ar"),
+                terminal_n=info.get("terminal_n"),
                 ch3=info["ch3"],
                 nh=info["nh"],
                 ar_n=str(info["ar_n"]),
@@ -267,6 +269,9 @@ def snapshot(p):
             s["status"] = "REVIEW"
         else:
             s["status"] = "PENDING"
+    for records in (summaries.values(), detail[1], detail[2], units):
+        for record in records:
+            record["capping"] = p.cfg["capping"]
     return list(summaries.values()), detail, units, errors, hist
 
 
@@ -287,6 +292,7 @@ def report(p):
             "α2_au",
             "α2_half_au",
             "α2_minus_α1_au",
+            "capping",
             "best1",
             "best2",
             "ok1",
@@ -314,6 +320,7 @@ def report(p):
         "Dianhydride",
         "conf",
         "status",
+        "capping",
         "accepted",
         "representative",
         "reason",
@@ -352,6 +359,9 @@ def report(p):
             "formula",
             "atoms",
             "exact_mass",
+            "capping",
+            "terminal_ar",
+            "terminal_n",
             "ch3",
             "nh",
             "ar_n",
@@ -402,7 +412,7 @@ def report(p):
         },
         {
             "key": "cut",
-            "value": "n=1 입력 유지. n=2 연결부 CH₃ 및 상대 N의 H 제거 후 Ar–N 단일 결합",
+            "value": "내부 Ar–N 결합 형성 후 양쪽 외부 말단에 capping 설정 적용",
         },
         {"key": "indices", "value": "수소 추가 전 1부터 센 번호. 경로는 프로젝트 폴더 기준"},
     ]

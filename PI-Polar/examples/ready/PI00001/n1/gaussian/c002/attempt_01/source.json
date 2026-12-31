@@ -7,5 +7,6 @@
   "shortlisted": true,
   "selected": "c002",
   "conf": "c002",
-  "delta_kcal": 1.0703296027259057e-08
+  "delta_kcal": 1.0703296027259057e-08,
+  "capping": "original"
 }
